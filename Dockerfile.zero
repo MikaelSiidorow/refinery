@@ -3,4 +3,4 @@
 # and is versioned independently of the app lockfile. Keep the tag in sync with
 # @rocicorp/zero in package.json; upgrade this image before the app/client so
 # zero-cache is never older than the clients talking to it.
-FROM rocicorp/zero:1.9.0@sha256:f80683bf3ddf08be26c68ddd94589fada29a0b8a4597668b090006c09041d4cd
+FROM rocicorp/zero:1.13.0@sha256:4ffcd77c763252d7c5eb011fe74023c10f437d80d0037eb15812dc70a88a0320
