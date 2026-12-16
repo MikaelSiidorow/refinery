@@ -6,6 +6,7 @@ Refinery is a local-first content bank built with SvelteKit, Postgres, Drizzle, 
 
 ```sh
 pnpm install
+pnpm zero:generate
 pnpm dev
 ```
 
@@ -13,6 +14,7 @@ Useful scripts:
 
 - `pnpm check`
 - `pnpm lint`
+- `pnpm format:check`
 - `pnpm db:generate`
 - `pnpm db:migrate:run`
 - `pnpm zero:generate`
@@ -46,7 +48,7 @@ Zero still keeps its own low-level `onUpdateNeeded` reload path as the safety ne
 
 ## Schema Changes
 
-When a PR changes `drizzle/*.sql`, the generated migration ships inside the `refinery-app` image and runs during startup of the new app Pods.
+When a PR changes `drizzle/*/migration.sql`, the generated migration ships inside the `refinery-app` image and runs during startup of the new app Pods.
 
 Deploy-time migrations must stay forward-compatible with both the old and new app versions. Treat them as expand-safe changes only.
 

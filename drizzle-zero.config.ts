@@ -9,6 +9,5 @@ export default drizzleZeroConfig(schema, {
 		contentArtifact: true,
 		connectedAccount: false,
 		session: false
-	},
-	casing: 'snake_case'
+	}
 });

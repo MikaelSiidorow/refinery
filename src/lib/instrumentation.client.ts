@@ -1,13 +1,12 @@
-import { WebTracerProvider, BatchSpanProcessor } from '@opentelemetry/sdk-trace-web';
+import { TracerProvider, BatchSpanProcessor } from '@opentelemetry/sdk-trace';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-proto';
 import { ZoneContextManager } from '@opentelemetry/context-zone';
-import { registerInstrumentations } from '@opentelemetry/instrumentation';
-import { FetchInstrumentation } from '@opentelemetry/instrumentation-fetch';
-import { DocumentLoadInstrumentation } from '@opentelemetry/instrumentation-document-load';
+import { FetchInstrumentation } from '@opentelemetry/browser-instrumentation/experimental/fetch';
+import { DocumentLoadInstrumentation } from '@opentelemetry/browser-instrumentation/experimental/document-load';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
 import { W3CTraceContextPropagator } from '@opentelemetry/core';
-import { propagation } from '@opentelemetry/api';
+import { context, propagation, trace } from '@opentelemetry/api';
 
 let initialized = false;
 
@@ -27,29 +26,23 @@ export function initClientTracing(config?: { serviceName?: string }) {
 		url: '/api/telemetry/traces'
 	});
 
-	const provider = new WebTracerProvider({
+	const provider = new TracerProvider({
 		resource,
-		spanProcessors: [new BatchSpanProcessor(exporter)]
+		spanProcessors: [new BatchSpanProcessor({ exporter })]
 	});
 
 	// Register W3C Trace Context propagator for distributed tracing
 	propagation.setGlobalPropagator(new W3CTraceContextPropagator());
 
-	provider.register({
-		contextManager: new ZoneContextManager()
-	});
+	context.setGlobalContextManager(new ZoneContextManager().enable());
+	trace.setGlobalTracerProvider(provider);
 
-	registerInstrumentations({
-		instrumentations: [
-			new FetchInstrumentation({
-				propagateTraceHeaderCorsUrls: [/.*/],
-				clearTimingResources: true,
-				// Don't trace telemetry requests to avoid infinite loops
-				ignoreUrls: [/\/api\/telemetry\//]
-			}),
-			new DocumentLoadInstrumentation()
-		]
-	});
+	new FetchInstrumentation({
+		propagateTraceHeaderCorsUrls: [/.*/],
+		// Avoid tracing the export requests themselves.
+		ignoreUrls: [/\/api\/telemetry\//]
+	}).enable();
+	new DocumentLoadInstrumentation().enable();
 
 	initialized = true;
 

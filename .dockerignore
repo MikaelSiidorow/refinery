@@ -46,11 +46,6 @@ Dockerfile*
 .dockerignore
 docker-compose*.yml
 
-# Development files
-.prettierrc
-.prettierignore
-.eslintrc*
-
 # Logs
 logs
 *.log

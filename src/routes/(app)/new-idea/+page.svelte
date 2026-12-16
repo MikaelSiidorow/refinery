@@ -276,8 +276,8 @@
 				Rapidly capture content ideas. Each idea is added immediately to your inbox.
 			</p>
 			<p class="mt-2 hidden text-muted-foreground md:block">
-				Rapidly capture content ideas. Press <Kbd.Root>Enter</Kbd.Root> to add. Paste multiple lines to
-				review before adding.
+				Rapidly capture content ideas. Press <Kbd.Root>Enter</Kbd.Root> to add. Paste multiple lines
+				to review before adding.
 			</p>
 		</div>
 
@@ -346,8 +346,10 @@
 							disabled={queuedIdeas.length === 0}
 							variant="outline"
 							size="sm"
-							class="gap-2"><Trash2 class="h-4 w-4" />Clear</Button
+							class="gap-2"
 						>
+							<Trash2 class="h-4 w-4" />Clear
+						</Button>
 
 						<Button onclick={submitAllIdeas} disabled={isSubmitting} class="gap-2">
 							{#if isSubmitting}

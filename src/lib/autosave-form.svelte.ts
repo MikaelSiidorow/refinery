@@ -39,7 +39,8 @@ export function createAutosaveForm<T extends Record<string, unknown>, S = unknow
 			const val = values[key];
 			const norm = normalized[key];
 			if (Array.isArray(val) && Array.isArray(norm)) {
-				return JSON.stringify(val.slice().sort()) !== JSON.stringify(norm.slice().sort());
+				const compare = (a: unknown, b: unknown) => String(a).localeCompare(String(b));
+				return JSON.stringify(val.toSorted(compare)) !== JSON.stringify(norm.toSorted(compare));
 			}
 			return val !== norm;
 		});

@@ -1,0 +1,240 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "cb22130c-5bc0-4905-bdb7-c6a9a14fe3ac",
+  "prevIds": [
+    "d9a59f6a-b231-4155-9ce1-f50dda32e0aa"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "content_artifact",
+        "status"
+      ],
+      "writes": [
+        "s|colprop|public.content_artifact.status.default"
+      ],
+      "reads": [
+        "n|tbl|public.content_artifact",
+        "n|sch|public",
+        "n|col|public.content_artifact.status",
+        "n|enum|public.artifact_status"
+      ],
+      "sqlHash": "74f953999007f250"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "content_idea",
+        "status"
+      ],
+      "writes": [
+        "s|colprop|public.content_idea.status.default"
+      ],
+      "reads": [
+        "n|tbl|public.content_idea",
+        "n|sch|public",
+        "n|col|public.content_idea.status",
+        "n|enum|public.idea_status"
+      ],
+      "sqlHash": "e658fe614e636c55"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "content_idea",
+        "content"
+      ],
+      "writes": [
+        "s|colprop|public.content_idea.content.default"
+      ],
+      "reads": [
+        "n|tbl|public.content_idea",
+        "n|sch|public",
+        "n|col|public.content_idea.content"
+      ],
+      "sqlHash": "d29adbc8e5580e90"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "content_idea",
+        "notes"
+      ],
+      "writes": [
+        "s|colprop|public.content_idea.notes.default"
+      ],
+      "reads": [
+        "n|tbl|public.content_idea",
+        "n|sch|public",
+        "n|col|public.content_idea.notes"
+      ],
+      "sqlHash": "99211d0bb8e59e6f"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "content_idea",
+        "tags"
+      ],
+      "writes": [
+        "s|colprop|public.content_idea.tags.default"
+      ],
+      "reads": [
+        "n|tbl|public.content_idea",
+        "n|sch|public",
+        "n|col|public.content_idea.tags"
+      ],
+      "sqlHash": "48ffec415cbb7a6b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "content_settings",
+        "target_audience"
+      ],
+      "writes": [
+        "s|colprop|public.content_settings.target_audience.default"
+      ],
+      "reads": [
+        "n|tbl|public.content_settings",
+        "n|sch|public",
+        "n|col|public.content_settings.target_audience"
+      ],
+      "sqlHash": "b22cfbffba2c7f30"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "content_settings",
+        "brand_voice"
+      ],
+      "writes": [
+        "s|colprop|public.content_settings.brand_voice.default"
+      ],
+      "reads": [
+        "n|tbl|public.content_settings",
+        "n|sch|public",
+        "n|col|public.content_settings.brand_voice"
+      ],
+      "sqlHash": "0cbdd900bbe3b32f"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "content_settings",
+        "content_pillars"
+      ],
+      "writes": [
+        "s|colprop|public.content_settings.content_pillars.default"
+      ],
+      "reads": [
+        "n|tbl|public.content_settings",
+        "n|sch|public",
+        "n|col|public.content_settings.content_pillars"
+      ],
+      "sqlHash": "8d9063a5cf16a25f"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "content_settings",
+        "unique_perspective"
+      ],
+      "writes": [
+        "s|colprop|public.content_settings.unique_perspective.default"
+      ],
+      "reads": [
+        "n|tbl|public.content_settings",
+        "n|sch|public",
+        "n|col|public.content_settings.unique_perspective"
+      ],
+      "sqlHash": "893806a217ce3072"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"content_artifact\",\"status\"]",
+      "set": {
+        "default": null
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"content_idea\",\"status\"]",
+      "set": {
+        "default": null
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"content_idea\",\"content\"]",
+      "set": {
+        "default": null
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"content_idea\",\"notes\"]",
+      "set": {
+        "default": null
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"content_idea\",\"tags\"]",
+      "set": {
+        "default": null
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"content_settings\",\"target_audience\"]",
+      "set": {
+        "default": null
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"content_settings\",\"brand_voice\"]",
+      "set": {
+        "default": null
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"content_settings\",\"content_pillars\"]",
+      "set": {
+        "default": null
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"content_settings\",\"unique_perspective\"]",
+      "set": {
+        "default": null
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import type { UuidV7 } from '../../utils';
-import { relations } from 'drizzle-orm';
+import { defineRelations } from 'drizzle-orm/relations';
 import {
 	boolean,
 	foreignKey,
@@ -20,8 +20,8 @@ import { ARTIFACT_STATUSES } from '../../constants/artifact-statuses';
  * Defaults must be handled by Zero Mutators. See: https://github.com/rocicorp/drizzle-zero/issues/197
  */
 const timestamps = {
-	createdAt: timestamp().notNull(),
-	updatedAt: timestamp().notNull()
+	createdAt: timestamp('created_at').notNull(),
+	updatedAt: timestamp('updated_at').notNull()
 };
 
 export const accessStatusEnum = pgEnum('access_status', ['pending', 'approved', 'rejected']);
@@ -32,15 +32,15 @@ export const user = pgTable(
 		id: uuid().primaryKey().$type<UuidV7>(),
 
 		// GitHub profile data
-		githubId: integer().unique().notNull(),
+		githubId: integer('github_id').unique('user_githubId_unique').notNull(),
 		username: text().notNull(),
 		email: text(),
-		avatarUrl: text(),
-		accessStatus: accessStatusEnum().notNull(),
-		accessRequestedAt: timestamp().notNull(),
-		accessReviewedAt: timestamp(),
-		accessReviewedBy: uuid().$type<UuidV7 | null>(),
-		isSuperAdmin: boolean().notNull(),
+		avatarUrl: text('avatar_url'),
+		accessStatus: accessStatusEnum('access_status').notNull(),
+		accessRequestedAt: timestamp('access_requested_at').notNull(),
+		accessReviewedAt: timestamp('access_reviewed_at'),
+		accessReviewedBy: uuid('access_reviewed_by').$type<UuidV7 | null>(),
+		isSuperAdmin: boolean('is_super_admin').notNull(),
 
 		...timestamps
 	},
@@ -55,34 +55,27 @@ export const user = pgTable(
 
 export const session = pgTable('session', {
 	id: varchar({ length: 64 }).primaryKey(), // SHA256 hash of token, not UUID
-	userId: uuid()
+	userId: uuid('user_id')
 		.notNull()
 		.references(() => user.id)
 		.$type<UuidV7>(),
-	expiresAt: timestamp({ withTimezone: true, mode: 'date' }).notNull()
+	expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull()
 });
 
 export const connectedAccount = pgTable('connected_account', {
 	id: uuid().primaryKey().$type<UuidV7>(),
-	userId: uuid()
+	userId: uuid('user_id')
 		.notNull()
 		.references(() => user.id)
 		.$type<UuidV7>(),
 	provider: text().notNull(), // 'linkedin' | 'bluesky'
-	providerAccountId: text().notNull(), // their user ID on the platform
+	providerAccountId: text('provider_account_id').notNull(), // their user ID on the platform
 	username: text(),
-	accessToken: text().$type<Encrypted>(),
-	refreshToken: text().$type<Encrypted | null>(),
-	expiresAt: timestamp(),
+	accessToken: text('access_token').$type<Encrypted>(),
+	refreshToken: text('refresh_token').$type<Encrypted | null>(),
+	expiresAt: timestamp('expires_at'),
 	...timestamps
 });
-
-export const connectedAccountRelations = relations(connectedAccount, ({ one }) => ({
-	user: one(user, {
-		fields: [connectedAccount.userId],
-		references: [user.id]
-	})
-}));
 
 export const ideaStatusEnum = pgEnum('idea_status', IDEA_STATUSES);
 
@@ -92,83 +85,71 @@ export const artifactStatusEnum = pgEnum('artifact_status', ARTIFACT_STATUSES);
 
 export const contentIdea = pgTable('content_idea', {
 	id: uuid().primaryKey().$type<UuidV7>(),
-	userId: uuid()
+	userId: uuid('user_id')
 		.notNull()
 		.references(() => user.id)
 		.$type<UuidV7>(),
-	oneLiner: text().notNull(),
+	oneLiner: text('one_liner').notNull(),
 	status: ideaStatusEnum().notNull(),
 	content: text().notNull(), // Unified working field for notes, research, and drafts
 	tags: text().array().notNull(),
 	...timestamps
 });
 
-export const contentIdeaRelations = relations(contentIdea, ({ one }) => ({
-	user: one(user, {
-		fields: [contentIdea.userId],
-		references: [user.id]
-	})
-}));
-
 export const contentSettings = pgTable('content_settings', {
 	id: uuid().primaryKey().$type<UuidV7>(),
-	userId: uuid()
+	userId: uuid('user_id')
 		.notNull()
-		.unique()
+		.unique('content_settings_userId_unique')
 		.references(() => user.id)
 		.$type<UuidV7>(),
-	targetAudience: text().notNull(),
-	brandVoice: text().notNull(),
-	contentPillars: text().notNull(),
-	uniquePerspective: text().notNull(),
+	targetAudience: text('target_audience').notNull(),
+	brandVoice: text('brand_voice').notNull(),
+	contentPillars: text('content_pillars').notNull(),
+	uniquePerspective: text('unique_perspective').notNull(),
 	...timestamps
 });
 
-export const contentSettingsRelations = relations(contentSettings, ({ one }) => ({
-	user: one(user, {
-		fields: [contentSettings.userId],
-		references: [user.id]
-	})
-}));
-
 export const contentArtifact = pgTable('content_artifact', {
 	id: uuid().primaryKey().$type<UuidV7>(),
-	userId: uuid()
+	userId: uuid('user_id')
 		.notNull()
 		.references(() => user.id)
 		.$type<UuidV7>(),
-	ideaId: uuid()
+	ideaId: uuid('idea_id')
 		.notNull()
 		.references(() => contentIdea.id)
 		.$type<UuidV7>(),
 	title: text(),
 	content: text().notNull(),
-	artifactType: artifactTypeEnum().notNull(),
+	artifactType: artifactTypeEnum('artifact_type').notNull(),
 	platform: text(),
 	status: artifactStatusEnum().notNull(),
-	plannedPublishDate: timestamp(),
-	publishedAt: timestamp(),
-	publishedUrl: text(),
+	plannedPublishDate: timestamp('planned_publish_date'),
+	publishedAt: timestamp('published_at'),
+	publishedUrl: text('published_url'),
 	impressions: integer(),
 	likes: integer(),
 	comments: integer(),
 	shares: integer(),
 	notes: text(),
-	importedFrom: text(), // 'linkedin' | 'bluesky' | null
-	externalId: text(), // original post ID from platform
+	importedFrom: text('imported_from'), // 'linkedin' | 'bluesky' | null
+	externalId: text('external_id'), // original post ID from platform
 	...timestamps
 });
 
-export const contentArtifactRelations = relations(contentArtifact, ({ one }) => ({
-	user: one(user, {
-		fields: [contentArtifact.userId],
-		references: [user.id]
-	}),
-	idea: one(contentIdea, {
-		fields: [contentArtifact.ideaId],
-		references: [contentIdea.id]
+export const relations = defineRelations(
+	{ user, connectedAccount, contentIdea, contentSettings, contentArtifact },
+	(r) => ({
+		connectedAccount: { user: r.one.user({ from: r.connectedAccount.userId, to: r.user.id }) },
+		contentIdea: { user: r.one.user({ from: r.contentIdea.userId, to: r.user.id }) },
+		contentSettings: { user: r.one.user({ from: r.contentSettings.userId, to: r.user.id }) },
+		contentArtifact: {
+			user: r.one.user({ from: r.contentArtifact.userId, to: r.user.id }),
+			idea: r.one.contentIdea({ from: r.contentArtifact.ideaId, to: r.contentIdea.id })
+		}
 	})
-}));
+);
 
 export type Session = typeof session.$inferSelect;
 

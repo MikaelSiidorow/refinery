@@ -158,7 +158,13 @@
 					title: undefined,
 					content: '',
 					artifactType: artifactType as
-						'blog-post' | 'thread' | 'carousel' | 'newsletter' | 'email' | 'short-post' | 'comment',
+						| 'blog-post'
+						| 'thread'
+						| 'carousel'
+						| 'newsletter'
+						| 'email'
+						| 'short-post'
+						| 'comment',
 					platform: undefined
 				})
 			);
@@ -221,10 +227,9 @@
 </script>
 
 <svelte:window onkeydown={handleKeydown} />
-<svelte:head
-	><title>{idea?.oneLiner || (isLoading ? 'Loading...' : 'Not Found')} - Refinery</title
-	></svelte:head
->
+<svelte:head>
+	<title>{idea?.oneLiner || (isLoading ? 'Loading...' : 'Not Found')} - Refinery</title>
+</svelte:head>
 
 {#if isLoading}
 	<IdeaPageSkeleton />
@@ -266,9 +271,9 @@
 							</Select.Root>
 						</div>
 						<span class="text-muted-foreground">·</span>
-						<span class="min-w-0 truncate text-muted-foreground"
-							>Updated {formatRelativeTime(idea.updatedAt)}</span
-						>
+						<span class="min-w-0 truncate text-muted-foreground">
+							Updated {formatRelativeTime(idea.updatedAt)}
+						</span>
 					</div>
 					<div class="flex min-w-15 shrink-0 items-center gap-1">
 						{#if form.status === 'saved'}

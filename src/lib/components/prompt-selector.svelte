@@ -194,8 +194,9 @@
 		<div class="mb-4 rounded-lg border bg-muted/50 p-3">
 			{#if isArtifactContext}
 				<p class="text-sm">
-					<span class="font-semibold">✨ Polishing: {artifact?.artifactType.replace('-', ' ')}</span
-					><br />
+					<span class="font-semibold">
+						✨ Polishing: {artifact?.artifactType.replace('-', ' ')}
+					</span><br />
 					Strengthen hooks, add CTAs, optimize length, and more
 				</p>
 			{:else if !hasContent}

@@ -11,7 +11,7 @@
 		Newspaper,
 		Mail,
 		Image,
-		Twitter,
+		MessagesSquare,
 		Calendar,
 		CircleAlert,
 		Funnel
@@ -46,7 +46,7 @@
 
 	const artifactIcons = {
 		'blog-post': FileText,
-		thread: Twitter,
+		thread: MessagesSquare,
 		carousel: Image,
 		newsletter: Newspaper,
 		email: Mail,
@@ -230,11 +230,9 @@
 									</div>
 									<div class="flex items-center gap-2 text-sm text-muted-foreground">
 										<Calendar class="h-3 w-3" />
-										<span
-											>{artifact.plannedPublishDate
-												? formatDate(artifact.plannedPublishDate)
-												: ''}</span
-										>
+										<span>
+											{artifact.plannedPublishDate ? formatDate(artifact.plannedPublishDate) : ''}
+										</span>
 									</div>
 								</div>
 							</div>
@@ -309,11 +307,9 @@
 									</div>
 									<div class="flex items-center gap-2 text-sm text-muted-foreground">
 										<Calendar class="h-3 w-3" />
-										<span
-											>{artifact.plannedPublishDate
-												? formatDate(artifact.plannedPublishDate)
-												: ''}</span
-										>
+										<span>
+											{artifact.plannedPublishDate ? formatDate(artifact.plannedPublishDate) : ''}
+										</span>
 									</div>
 									{#if artifact.platform}
 										<p class="text-xs text-muted-foreground">Platform: {artifact.platform}</p>
@@ -354,11 +350,9 @@
 									</div>
 									<div class="flex items-center gap-2 text-sm text-muted-foreground">
 										<Calendar class="h-3 w-3" />
-										<span
-											>{artifact.plannedPublishDate
-												? formatDate(artifact.plannedPublishDate)
-												: ''}</span
-										>
+										<span>
+											{artifact.plannedPublishDate ? formatDate(artifact.plannedPublishDate) : ''}
+										</span>
 									</div>
 								</div>
 							</div>
@@ -396,11 +390,9 @@
 									</div>
 									<div class="flex items-center gap-2 text-sm text-muted-foreground">
 										<Calendar class="h-3 w-3" />
-										<span
-											>{artifact.plannedPublishDate
-												? formatDate(artifact.plannedPublishDate)
-												: ''}</span
-										>
+										<span>
+											{artifact.plannedPublishDate ? formatDate(artifact.plannedPublishDate) : ''}
+										</span>
 									</div>
 								</div>
 							</div>
