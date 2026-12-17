@@ -2,12 +2,8 @@
 # Multi-stage build for optimized production image
 
 # Shared Node + pnpm setup
-FROM node:24-slim AS base
-
-# Enable pnpm
+FROM node:26-slim AS base
 ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
 
 WORKDIR /app
 
@@ -15,8 +11,9 @@ WORKDIR /app
 FROM base AS deps
 
 # Copy dependency files
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
 COPY patches ./patches
+RUN npm install --global "pnpm@$(node -p 'require("./package.json").devEngines.packageManager.version')"
 
 # Install dependencies
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
@@ -45,7 +42,7 @@ FROM deps AS prod-deps
 RUN pnpm prune --prod
 
 # Shared runtime base for app and migration images
-FROM node:24-slim AS runtime-base
+FROM node:26-slim AS runtime-base
 
 WORKDIR /app
 
