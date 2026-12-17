@@ -299,9 +299,9 @@
 					This version can no longer stay online.
 				</h1>
 				<p class="text-sm leading-6 text-muted-foreground">
-					The app has moved past version <span class="font-medium text-foreground"
-						>{blockingVersion.minSupportedVersion}</span
-					>. Refresh now to keep using Refinery safely.
+					The app has moved past version <span class="font-medium text-foreground">
+						{blockingVersion.minSupportedVersion}
+					</span>. Refresh now to keep using Refinery safely.
 				</p>
 			</div>
 

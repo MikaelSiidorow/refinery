@@ -1,0 +1,60 @@
+diff --git a/dist/cli/index.js b/dist/cli/index.js
+index 139666ebb168430d6f9f942417a22eb5842a2cd0..57ddd290f8a39a5fe189f1478c1e6f9206bc5705 100755
+--- a/dist/cli/index.js
++++ b/dist/cli/index.js
+@@ -494,13 +494,13 @@ var normalizeBetaRelation = ({
+     table: relation.targetTable,
+     fallbackTableName: relation.targetTableName
+   });
+-  const sourceFieldNames = relation.sourceColumns.map(
++  const sourceFieldNames = relation.sourceColumns.map((c) => c?._?.column ?? c).map(
+     (column) => getDrizzleColumnKeyFromColumnName({
+       columnName: column.name,
+       table: getColumnTable(column)
+     })
+   );
+-  const targetFieldNames = relation.targetColumns.map(
++  const targetFieldNames = relation.targetColumns.map((c) => c?._?.column ?? c).map(
+     (column) => getDrizzleColumnKeyFromColumnName({
+       columnName: column.name,
+       table: getColumnTable(column)
+diff --git a/dist/index.cjs b/dist/index.cjs
+index 3a164023730d29705e8dc09c16700cf3a36aad42..d04625d511a10f0383efc4651a5869f1dcd45c7a 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -403,13 +403,13 @@ var normalizeBetaRelation = ({
+     table: relation.targetTable,
+     fallbackTableName: relation.targetTableName
+   });
+-  const sourceFieldNames = relation.sourceColumns.map(
++  const sourceFieldNames = relation.sourceColumns.map((c) => c?._?.column ?? c).map(
+     (column) => getDrizzleColumnKeyFromColumnName({
+       columnName: column.name,
+       table: (0, import_column.getColumnTable)(column)
+     })
+   );
+-  const targetFieldNames = relation.targetColumns.map(
++  const targetFieldNames = relation.targetColumns.map((c) => c?._?.column ?? c).map(
+     (column) => getDrizzleColumnKeyFromColumnName({
+       columnName: column.name,
+       table: (0, import_column.getColumnTable)(column)
+diff --git a/dist/index.js b/dist/index.js
+index eabce7f22a3b5b77d00992d530f4e9cb8c4a09e8..32dcac30ed57f0d61c5a8d5b81ee7844afc4cb16 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -382,13 +382,13 @@ var normalizeBetaRelation = ({
+     table: relation.targetTable,
+     fallbackTableName: relation.targetTableName
+   });
+-  const sourceFieldNames = relation.sourceColumns.map(
++  const sourceFieldNames = relation.sourceColumns.map((c) => c?._?.column ?? c).map(
+     (column) => getDrizzleColumnKeyFromColumnName({
+       columnName: column.name,
+       table: getColumnTable(column)
+     })
+   );
+-  const targetFieldNames = relation.targetColumns.map(
++  const targetFieldNames = relation.targetColumns.map((c) => c?._?.column ?? c).map(
+     (column) => getDrizzleColumnKeyFromColumnName({
+       columnName: column.name,
+       table: getColumnTable(column)

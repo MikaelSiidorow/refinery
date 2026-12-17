@@ -39,7 +39,7 @@ jobs:
             const changedFiles = files.map((file) => file.filename);
 
             const commentMarker = '<!-- release-discipline-comment -->';
-            const migrationPattern = /^drizzle\/[^/]+\.sql$/;
+            const migrationPattern = /^drizzle\/[^/]+\/migration\.sql$/;
             const appPatterns = [
               /^src\//,
               /^drizzle\//,

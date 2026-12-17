@@ -61,9 +61,9 @@
 			<Sidebar.MenuItem>
 				<Sidebar.MenuButton size="lg">
 					{#snippet child({ props })}
-						<a href={resolve('new-idea')} {...props} onclick={handleNavClick}
-							><PlusIcon /><span>New Idea</span></a
-						>
+						<a href={resolve('new-idea')} {...props} onclick={handleNavClick}>
+							<PlusIcon /><span>New Idea</span>
+						</a>
 					{/snippet}
 				</Sidebar.MenuButton>
 			</Sidebar.MenuItem>

@@ -2,6 +2,7 @@
 	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		"noUncheckedIndexedAccess": true,
+		"noUnusedLocals": true,
 		"sourceMap": true,
 		"strict": true
 	},

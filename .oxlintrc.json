@@ -1,0 +1,27 @@
+{
+	"categories": {
+		"correctness": "error"
+	},
+	"env": {
+		"browser": true,
+		"node": true,
+		"es2026": true
+	},
+	"options": {
+		"typeAware": true
+	},
+	"rules": {
+		"svelte/no-at-html-tags": "error",
+		"svelte/no-target-blank": "error",
+		"svelte/valid-compile": "error",
+		"typescript/no-deprecated": "warn"
+	},
+	"overrides": [
+		{
+			"files": ["**/*.svelte"],
+			"rules": {
+				"no-unused-vars": "off"
+			}
+		}
+	]
+}

@@ -113,9 +113,9 @@ jobs:
       matrix:
         task:
           - name: format
-            command: pnpm exec prettier --check .
+            command: pnpm format:check
           - name: lint
-            command: NODE_OPTIONS=--max-semi-space-size=256 pnpm exec eslint --cache --cache-location node_modules .
+            command: pnpm lint
           - name: check
             command: pnpm check
     name: Verify ${{ matrix.task.name }}
@@ -267,7 +267,7 @@ jobs:
             const owner = context.repo.owner;
             const repo = context.repo.repo;
 
-            const migrationPattern = /^drizzle\/[^/]+\.sql$/;
+            const migrationPattern = /^drizzle\/[^/]+\/migration\.sql$/;
             const appPatterns = [
               /^src\//,
               /^drizzle\//,

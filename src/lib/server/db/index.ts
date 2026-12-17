@@ -1,10 +1,10 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-import * as schema from './schema';
+import { relations } from './schema';
 import { DATABASE_URL } from '$app/env/private';
 import { logger } from '#lib/server/logger.js';
 
-export type DrizzleDB = ReturnType<typeof drizzle<typeof schema>>;
+export type DrizzleDB = ReturnType<typeof drizzle<typeof relations>>;
 
 let _db: DrizzleDB | undefined;
 
@@ -18,10 +18,7 @@ export const db = new Proxy({} as DrizzleDB, {
 			pool.on('error', (err) => {
 				logger.warn({ event: 'db_pool_error', err }, 'Idle database client error');
 			});
-			_db = drizzle(pool, {
-				schema,
-				casing: 'snake_case'
-			});
+			_db = drizzle({ client: pool, relations });
 		}
 		const value: unknown = Reflect.get(_db, prop);
 		return typeof value === 'function' ? (value as () => unknown).bind(_db) : value;

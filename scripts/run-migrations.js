@@ -19,7 +19,7 @@ async function runMigrations(databaseUrl) {
 		max: 1,
 		ssl: 'prefer'
 	});
-	const db = drizzle({ client: migrationClient, casing: 'snake_case' });
+	const db = drizzle({ client: migrationClient });
 	const migrationsFolder = path.join(__dirname, '..', 'drizzle');
 	let lockAcquired = false;
 

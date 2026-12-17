@@ -67,6 +67,7 @@
 
 	// Connected Accounts State
 	const accountsQuery = getConnectedAccounts();
+	// oxlint-disable-next-line svelte/valid-compile -- Vite enables experimental.async.
 	const accounts = $derived(await accountsQuery);
 	const blueskyAccount = $derived(accounts.find((a) => a.provider === 'bluesky'));
 	const linkedinAccount = $derived(accounts.find((a) => a.provider === 'linkedin'));
@@ -268,14 +269,15 @@
 								class="rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/20"
 							>
 								<p class="text-xs text-amber-900 dark:text-amber-200">
-									<strong>Note:</strong> LinkedIn API access requires approval. Post importing may not
-									be available until you receive API access from LinkedIn's Marketing Developer Program.
+									<strong>Note:</strong> LinkedIn API access requires approval. Post importing may
+									not be available until you receive API access from LinkedIn's Marketing Developer
+									Program.
 								</p>
 							</div>
 							<div class="flex gap-2">
-								<Button onclick={async () => await openImportDialog('linkedin')} size="sm"
-									>Import All Posts</Button
-								>
+								<Button onclick={async () => await openImportDialog('linkedin')} size="sm">
+									Import All Posts
+								</Button>
 
 								<Button
 									variant="outline"
@@ -376,9 +378,9 @@
 
 		<div class="mt-8 rounded-lg border bg-muted/50 p-4">
 			<p class="text-sm text-muted-foreground">
-				💡 <strong>Tip:</strong> These settings personalize thinking frameworks to match your unique voice
-				and perspective. The more specific you are, the better frameworks will guide you toward authentic,
-				on-brand content.
+				💡 <strong>Tip:</strong> These settings personalize thinking frameworks to match your unique
+				voice and perspective. The more specific you are, the better frameworks will guide you
+				toward authentic, on-brand content.
 			</p>
 		</div>
 	</section>
@@ -419,9 +421,9 @@
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (blueskyDialogOpen = false)}>Cancel</Button>
 
-			<Button onclick={handleConnectBluesky} disabled={blueskyConnecting}
-				>{blueskyConnecting ? 'Connecting...' : 'Connect'}</Button
-			>
+			<Button onclick={handleConnectBluesky} disabled={blueskyConnecting}>
+				{blueskyConnecting ? 'Connecting...' : 'Connect'}
+			</Button>
 		</Dialog.Footer>
 	</Dialog.Content>
 </Dialog.Root>
@@ -457,9 +459,9 @@
 			{/if}
 		</div>
 		{#if !importing}
-			<Dialog.Footer
-				><Button onclick={() => (importDialogOpen = false)}>Close</Button></Dialog.Footer
-			>
+			<Dialog.Footer>
+				<Button onclick={() => (importDialogOpen = false)}>Close</Button>
+			</Dialog.Footer>
 		{/if}
 	</Dialog.Content>
 </Dialog.Root>
@@ -472,8 +474,8 @@
 			<AlertDialog.Description>
 				Are you sure you want to disconnect your {disconnectPlatform === 'bluesky'
 					? 'Bluesky'
-					: 'LinkedIn'} account? Your imported posts will remain, but you won't be able to import new
-				posts until you reconnect.
+					: 'LinkedIn'} account? Your imported posts will remain, but you won't be able to import
+				new posts until you reconnect.
 			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>

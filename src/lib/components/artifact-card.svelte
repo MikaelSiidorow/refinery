@@ -11,7 +11,7 @@
 		Newspaper,
 		Mail,
 		Image,
-		Twitter,
+		MessagesSquare,
 		Pencil,
 		Trash2,
 		Copy,
@@ -32,7 +32,7 @@
 
 	const artifactIcons = {
 		'blog-post': FileText,
-		thread: Twitter,
+		thread: MessagesSquare,
 		carousel: Image,
 		newsletter: Newspaper,
 		email: Mail,

@@ -465,7 +465,7 @@ vim src/lib/server/db/schema.ts
 pnpm db:generate
 
 # 3. Review migration SQL
-cat drizzle/*.sql
+cat drizzle/*/migration.sql
 
 # 4. Apply migration (production: new app pods run it on startup during rollout)
 pnpm db:migrate

@@ -39,7 +39,8 @@ export function createAutosaveForm<T extends Record<string, unknown>, S = unknow
 			const val = values[key];
 			const norm = normalized[key];
 			if (Array.isArray(val) && Array.isArray(norm)) {
-				return JSON.stringify(val.slice().sort()) !== JSON.stringify(norm.slice().sort());
+				// oxlint-disable-next-line typescript/require-array-sort-compare -- Match the editor’s code-unit ordering.
+				return JSON.stringify(val.toSorted()) !== JSON.stringify(norm.toSorted());
 			}
 			return val !== norm;
 		});

@@ -6,12 +6,11 @@ import { SimpleLogRecordProcessor } from '@opentelemetry/sdk-logs';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
 import { W3CTraceContextPropagator } from '@opentelemetry/core';
-import { createAddHookMessageChannel } from 'import-in-the-middle';
-import { register } from 'node:module';
+import { register } from 'import-in-the-middle/register-hooks.mjs';
 import { readFileSync } from 'node:fs';
 
-const { registerOptions } = createAddHookMessageChannel();
-register('import-in-the-middle/hook.mjs', import.meta.url, registerOptions);
+// Wrapping SvelteKit's generated modules breaks live bindings in its server hooks.
+register({ include: [/node_modules/, /^node:/] });
 
 const otlpEndpoint = process.env.OTEL_EXPORTER_OTLP_ENDPOINT || 'http://localhost:4318';
 const appVersion = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };

@@ -1,7 +1,7 @@
 ## Checklist
 
 - [ ] Bumped `package.json` version
-- [ ] Added the correct schema label if this PR changes `drizzle/*.sql`
+- [ ] Added the correct schema label if this PR changes `drizzle/*/migration.sql`
 - [ ] Updated `src/lib/version-policy.ts` if this PR is labeled `schema:contract`
 
 ## Versioning Notes
