@@ -7,20 +7,18 @@ ENV PNPM_HOME="/pnpm"
 WORKDIR /app
 
 # Copy dependency files
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
-COPY patches ./patches
+COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
+COPY --chown=node:node patches ./patches
 RUN npm install --global "pnpm@$(node -p 'require("./package.json").devEngines.packageManager.version')"
-COPY drizzle.config.ts ./
-COPY src/lib/server/db ./src/lib/server/db
-COPY src/lib/constants ./src/lib/constants
 
-# Install dependencies (drizzle-kit for studio)
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --ignore-scripts
+# Install as the runtime user instead of copying the dependency tree into a chown layer.
+RUN mkdir -p /pnpm && chown node:node /app /pnpm
+USER node
+RUN --mount=type=cache,id=pnpm-studio,target=/pnpm/store,uid=1000 pnpm install --frozen-lockfile --ignore-scripts
 
-# Create non-root user
-RUN groupadd -r drizzle && useradd -r -g drizzle drizzle
-RUN chown -R drizzle:drizzle /app
-USER drizzle
+COPY --chown=node:node drizzle.config.ts ./
+COPY --chown=node:node src/lib/server/db ./src/lib/server/db
+COPY --chown=node:node src/lib/constants ./src/lib/constants
 
 # Expose Drizzle Studio port
 EXPOSE 4983
