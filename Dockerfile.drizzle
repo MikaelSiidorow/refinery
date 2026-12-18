@@ -1,7 +1,7 @@
 # Dockerfile for Drizzle Studio
 # Database management UI
 
-FROM node:26-slim
+FROM node:26.15.1-slim
 ENV PNPM_HOME="/pnpm"
 
 WORKDIR /app

@@ -2,7 +2,7 @@
 # Multi-stage build for optimized production image
 
 # Shared Node + pnpm setup
-FROM node:26-slim AS base
+FROM node:26.15.1-slim AS base
 ENV PNPM_HOME="/pnpm"
 
 WORKDIR /app
@@ -42,7 +42,7 @@ FROM deps AS prod-deps
 RUN pnpm prune --prod
 
 # Shared runtime base for app and migration images
-FROM node:26-slim AS runtime-base
+FROM node:26.15.1-slim AS runtime-base
 
 WORKDIR /app
 
