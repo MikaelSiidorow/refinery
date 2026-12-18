@@ -6,7 +6,7 @@ authenticated query handler. Hirsi Kit derives the browser schema from
 the four allowed Drizzle tables. The server validates the same Valibot
 inputs and performs all six writes through Hirsi's Drizzle push processor.
 The pilot uses the existing `refinerypilot_0` shard and v57 endpoints.
-There is no runtime switch or conversion of pending edits between engines.
+For the existing deployment, follow the [maintenance plan](maintenance.md).
 
 ## Build
 
@@ -89,17 +89,3 @@ The private app instance accepts syncer callbacks with an approved session.
 The web instance rejects direct browser calls. Never publish the callback
 port or set HIRSI_CALLBACKS on a browser-facing service. For manual use,
 change the web service's PUBLIC_SERVER port to 14858 and keep the override.
-
-## Handoff still required
-
-Keep this pilot on its own origin. Before switching engines in either
-direction, test that a frozen tab inside the autosave delay and an offline
-write in another tab each block the switch. An empty queue cannot account
-for a draft held in memory. A local save cannot prove server acceptance.
-
-Every writer must stop accepting edits, flush its drafts and reconcile
-each original mutation ID with the originating engine and approved user.
-A missing tab, an unknown outcome or a rejected draft must block the switch
-until resolved. Verify one committed effect in PostgreSQL and a fresh
-client before closing the original clients. Preserve both stores and the
-old build for offline tabs. The pilot has no cross-engine switch yet.
