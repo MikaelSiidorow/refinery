@@ -1,5 +1,27 @@
-# The smoke test forwards this port to the Hirsi syncer and cuts it for offline edits.
 services:
+  # The callback instance is reachable only inside the pilot network.
   app:
+    ports: !reset []
     environment:
+      HIRSI_CALLBACKS: '1'
+  web:
+    image: refinery-app:pilot
+    pull_policy: never
+    depends_on:
+      app: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://postgres@postgres:5432/refinery_pilot
+      ORIGIN: http://127.0.0.1:13000
+      # The smoke test forwards this port to the syncer and cuts it for offline edits.
       PUBLIC_SERVER: http://127.0.0.1:14859
+    ports: ['127.0.0.1:13000:3000']
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:3000/api/version').then(r => process.exit(Number(!r.ok)))"
+        ]
+      interval: 2s
+      retries: 30

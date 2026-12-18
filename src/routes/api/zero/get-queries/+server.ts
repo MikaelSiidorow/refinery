@@ -1,9 +1,9 @@
 import type { RequestHandler } from './$types';
 import { resolveQueries } from '#lib/sync-queries.server.js';
-import { requireApprovedUser } from '#lib/server/access.js';
+import { requireSyncUser } from '#lib/server/access.js';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
-	const user = requireApprovedUser(locals);
+	const user = requireSyncUser(locals);
 
 	try {
 		const response = await resolveQueries(request, user.id);

@@ -1,12 +1,12 @@
-import { and, eq } from 'drizzle-orm';
-import { drizzleMutators } from './.hirsi/packages/server/index.ts';
+import { and, eq, sql } from 'drizzle-orm';
+import { drizzleMutators, drizzlePush, MutationRejected } from './.hirsi/packages/server/index.ts';
 import { db } from '#lib/server/db/index.js';
 import { contentArtifact, contentIdea, contentSettings } from '#lib/server/db/schema.js';
 import { generateId, type UuidV7 } from '#lib/utils.js';
 import { optimistic } from './mutators.ts';
 
 function requireOwned(rows: unknown[]) {
-	if (rows.length !== 1) throw new Error('Record unavailable');
+	if (rows.length !== 1) throw new MutationRejected('Record unavailable');
 }
 function timestamp(value?: number) {
 	return value === undefined ? undefined : new Date(value);
@@ -14,7 +14,7 @@ function timestamp(value?: number) {
 
 // The push processor owns the transaction. Every write and ownership check
 // uses that same transaction, including duplicate detection and error results.
-export function writes({ userID: userId }: { userID: UuidV7 }) {
+function writes({ userID: userId }: { userID: UuidV7 }) {
 	const ownedIdea = (id: UuidV7) => and(eq(contentIdea.id, id), eq(contentIdea.userId, userId));
 	const ownedArtifact = (id: UuidV7) =>
 		and(eq(contentArtifact.id, id), eq(contentArtifact.userId, userId));
@@ -97,4 +97,18 @@ export function writes({ userID: userId }: { userID: UuidV7 }) {
 			}
 		}
 	});
+}
+
+// Bind the pilot to its own shard, independent of request parameters.
+const handlePush = drizzlePush(db, sql, { appID: 'refinerypilot' });
+
+export function push(
+	request: Request,
+	userID: UuidV7,
+	trace: <T>(name: string, args: unknown, apply: () => Promise<T>) => Promise<T>
+) {
+	const mutate = writes({ userID });
+	return handlePush(request, userID, (tx, name, args) =>
+		trace(name, args, () => mutate(tx, name, args))
+	);
 }

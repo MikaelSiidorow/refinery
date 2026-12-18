@@ -1,56 +1,43 @@
 import type { RequestHandler } from './$types';
-import { handleMutateRequest } from '@rocicorp/zero/server';
-import { writes } from '#lib/sync-writes.server.js';
-import { dbProvider } from '#lib/zero/db-provider.server.js';
+import { push } from '#lib/sync-writes.server.js';
 import { trace, SpanStatusCode } from '@opentelemetry/api';
-import { requireApprovedUser } from '#lib/server/access.js';
+import { requireSyncUser } from '#lib/server/access.js';
 
 const tracer = trace.getTracer('refinery-zero');
 
 export const POST: RequestHandler = async ({ request, locals }) => {
-	const user = requireApprovedUser(locals);
+	const user = requireSyncUser(locals);
 
 	return tracer.startActiveSpan('zero.mutate', async (span) => {
 		span.setAttribute('user.id', user.id);
 
 		try {
-			const mutate = writes({ userID: user.id });
+			const response = await push(request, user.id, async (name, args, apply) => {
+				return tracer.startActiveSpan('zero.mutator', async (mutatorSpan) => {
+					mutatorSpan.setAttribute('mutator.name', name);
+					mutatorSpan.setAttribute('mutator.argsSize', JSON.stringify(args)?.length ?? 0);
 
-			const result = await handleMutateRequest({
-				dbProvider,
-				handler: async (transact) => {
-					return await transact(async (tx, name, args) => {
-						return tracer.startActiveSpan('zero.mutator', async (mutatorSpan) => {
-							mutatorSpan.setAttribute('mutator.name', name);
-							mutatorSpan.setAttribute('mutator.argsSize', JSON.stringify(args).length);
-
-							try {
-								const mutatorResult = await mutate(tx, name, args);
-								mutatorSpan.setStatus({ code: SpanStatusCode.OK });
-								return mutatorResult;
-							} catch (mutatorError) {
-								mutatorSpan.recordException(
-									mutatorError instanceof Error ? mutatorError : new Error(String(mutatorError))
-								);
-								mutatorSpan.setStatus({
-									code: SpanStatusCode.ERROR,
-									message:
-										mutatorError instanceof Error ? mutatorError.message : String(mutatorError)
-								});
-								throw mutatorError;
-							} finally {
-								mutatorSpan.end();
-							}
+					try {
+						const mutatorResult = await apply();
+						mutatorSpan.setStatus({ code: SpanStatusCode.OK });
+						return mutatorResult;
+					} catch (mutatorError) {
+						mutatorSpan.recordException(
+							mutatorError instanceof Error ? mutatorError : new Error(String(mutatorError))
+						);
+						mutatorSpan.setStatus({
+							code: SpanStatusCode.ERROR,
+							message: mutatorError instanceof Error ? mutatorError.message : String(mutatorError)
 						});
-					});
-				},
-				request,
-				userID: user.id
+						throw mutatorError;
+					} finally {
+						mutatorSpan.end();
+					}
+				});
 			});
-
-			span.setStatus({ code: SpanStatusCode.OK });
+			span.setStatus({ code: response.ok ? SpanStatusCode.OK : SpanStatusCode.ERROR });
 			span.end();
-			return Response.json(result);
+			return response;
 		} catch (error) {
 			// Add error context for wide event logging
 			locals.ctx.error = error instanceof Error ? error.message : String(error);

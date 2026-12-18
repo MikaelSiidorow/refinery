@@ -30,8 +30,8 @@ ARG GITHUB_SHA=unknown
 ARG GITHUB_REF_NAME=unknown
 ARG REFINERY_SYNC=zero
 
-# Generate Zero schema from Drizzle schema
-RUN pnpm zero:generate
+# Derive the selected sync schema from the Drizzle tables in this build.
+RUN if [ "$REFINERY_SYNC" = hirsi ]; then node pilot/generate.mjs; else pnpm zero:generate; fi
 
 # Build application with metadata
 ENV GITHUB_SHA=${GITHUB_SHA}

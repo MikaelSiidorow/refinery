@@ -7,7 +7,7 @@ import { createServer, connect, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { chromium, type BrowserContext } from 'playwright';
+import { chromium, type APIResponse, type BrowserContext } from 'playwright';
 import pg from 'pg';
 import { seedUser } from '../scripts/smoke-user.ts';
 
@@ -69,6 +69,12 @@ try {
 		[randomUUID(), userId]
 	);
 	context = await launch(token);
+	for (const path of ['get-queries', 'mutate']) {
+		const direct: APIResponse = await context.request.post(origin + '/api/zero/' + path, {
+			data: {}
+		});
+		assert.equal(direct.status(), 404);
+	}
 	const leader = await context.newPage();
 	await leader.goto(origin + '/new-idea');
 	const input = leader.getByPlaceholder('Quick capture an idea...');

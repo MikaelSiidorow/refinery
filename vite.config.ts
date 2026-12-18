@@ -100,27 +100,28 @@ export default defineConfig({
 			tracing: { server: true }
 		}),
 		sync === 'hirsi' && {
-			name: 'check-hirsi-browser',
+			name: 'check-hirsi-build',
 			generateBundle(_, bundle) {
-				if (this.environment.name !== 'client') return;
+				const browser = this.environment.name === 'client';
+				if (!browser && this.environment.name !== 'ssr') return;
 				const ids = Object.values(bundle).flatMap((chunk) =>
 					chunk.type === 'chunk' ? chunk.moduleIds : []
 				);
-				const blocked = ids.filter((id) =>
-					/node_modules\/(?:@rocicorp\/zero|zero-svelte|drizzle-zero|drizzle-orm)\/|src\/lib\/server\/db\//.test(
-						id
-					)
+				const blocked = ids.find(
+					(id) =>
+						/node_modules\/(?:@rocicorp\/zero|zero-svelte|drizzle-zero)\//.test(id) ||
+						(browser && /node_modules\/drizzle-orm\/|src\/lib\/server\/db\//.test(id))
 				);
-				if (blocked.length)
-					this.error('Server or Zero dependency in the Hirsi browser bundle: ' + blocked[0]);
-				if (!ids.some((id) => id.endsWith('/pilot/client.svelte.ts')))
-					this.error('Hirsi client missing from browser bundle');
-				console.log('Hirsi browser bundle verified');
+				if (blocked) this.error('Unexpected dependency in Hirsi build: ' + blocked);
+				const entry = browser ? '/pilot/client.svelte.ts' : '/pilot/writes.server.ts';
+				if (!ids.some((id) => id.endsWith(entry))) this.error('Missing Hirsi module: ' + entry);
+				console.log(browser ? 'Hirsi browser bundle verified' : 'Hirsi server bundle verified');
 			}
 		},
 		devtoolsJson()
 	],
 	define: {
+		__HIRSI__: JSON.stringify(sync === 'hirsi'),
 		__APP_VERSION__: JSON.stringify(appVersion),
 		__BUILD_TIME__: JSON.stringify(meta.buildTime),
 		__COMMIT_SHA__: JSON.stringify(meta.commitSha),
