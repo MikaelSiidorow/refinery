@@ -1,8 +1,7 @@
 import type { RequestHandler } from './$types';
 import { handleMutateRequest } from '@rocicorp/zero/server';
-import { mustGetMutator } from '@rocicorp/zero';
+import { writes } from '#lib/sync-writes.server.js';
 import { dbProvider } from '#lib/zero/db-provider.server.js';
-import { mutators } from '#lib/zero/mutators.js';
 import { trace, SpanStatusCode } from '@opentelemetry/api';
 import { requireApprovedUser } from '#lib/server/access.js';
 
@@ -15,7 +14,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		span.setAttribute('user.id', user.id);
 
 		try {
-			const ctx = { userID: user.id };
+			const mutate = writes({ userID: user.id });
 
 			const result = await handleMutateRequest({
 				dbProvider,
@@ -26,8 +25,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 							mutatorSpan.setAttribute('mutator.argsSize', JSON.stringify(args).length);
 
 							try {
-								const mutator = mustGetMutator(mutators, name);
-								const mutatorResult = await mutator.fn({ tx, ctx, args });
+								const mutatorResult = await mutate(tx, name, args);
 								mutatorSpan.setStatus({ code: SpanStatusCode.OK });
 								return mutatorResult;
 							} catch (mutatorError) {

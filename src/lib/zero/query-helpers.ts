@@ -1,7 +1,7 @@
-import type { QueryResultDetails, ResultType } from 'zero-svelte';
+type ResultType = 'unknown' | 'complete' | 'error';
 
 interface QueryWithDetails {
-	details: QueryResultDetails;
+	details: { type: ResultType };
 }
 
 /**

@@ -1,0 +1,100 @@
+import { and, eq } from 'drizzle-orm';
+import { drizzleMutators } from './.hirsi/packages/server/index.ts';
+import { db } from '#lib/server/db/index.js';
+import { contentArtifact, contentIdea, contentSettings } from '#lib/server/db/schema.js';
+import { generateId, type UuidV7 } from '#lib/utils.js';
+import { optimistic } from './mutators.ts';
+
+function requireOwned(rows: unknown[]) {
+	if (rows.length !== 1) throw new Error('Record unavailable');
+}
+function timestamp(value?: number) {
+	return value === undefined ? undefined : new Date(value);
+}
+
+// The push processor owns the transaction. Every write and ownership check
+// uses that same transaction, including duplicate detection and error results.
+export function writes({ userID: userId }: { userID: UuidV7 }) {
+	const ownedIdea = (id: UuidV7) => and(eq(contentIdea.id, id), eq(contentIdea.userId, userId));
+	const ownedArtifact = (id: UuidV7) =>
+		and(eq(contentArtifact.id, id), eq(contentArtifact.userId, userId));
+	return drizzleMutators(db, optimistic({ userID: userId }), {
+		contentIdea: {
+			async create({ tx, args }) {
+				const now = new Date();
+				await tx.insert(contentIdea).values({
+					...args,
+					userId,
+					content: '',
+					tags: [],
+					status: 'inbox',
+					createdAt: now,
+					updatedAt: now
+				});
+			},
+			async update({ tx, args: { id, ...fields } }) {
+				requireOwned(
+					await tx
+						.update(contentIdea)
+						.set({ ...fields, updatedAt: new Date() })
+						.where(ownedIdea(id))
+						.returning({ id: contentIdea.id })
+				);
+			}
+		},
+		contentSettings: {
+			async upsert({ tx, args: { id, ...fields } }) {
+				const now = new Date();
+				await tx
+					.insert(contentSettings)
+					.values({ ...fields, id: id ?? generateId(), userId, createdAt: now, updatedAt: now })
+					.onConflictDoUpdate({
+						target: contentSettings.userId,
+						set: { ...fields, updatedAt: now }
+					});
+			}
+		},
+		contentArtifact: {
+			async create({ tx, args }) {
+				requireOwned(
+					await tx
+						.select({ id: contentIdea.id })
+						.from(contentIdea)
+						.where(ownedIdea(args.ideaId))
+						.for('share')
+				);
+				const now = new Date();
+				await tx.insert(contentArtifact).values({
+					...args,
+					userId,
+					status: 'draft',
+					plannedPublishDate: timestamp(args.plannedPublishDate),
+					createdAt: now,
+					updatedAt: now
+				});
+			},
+			async update({ tx, args: { id, plannedPublishDate, publishedAt, ...fields } }) {
+				requireOwned(
+					await tx
+						.update(contentArtifact)
+						.set({
+							...fields,
+							plannedPublishDate: timestamp(plannedPublishDate),
+							publishedAt: timestamp(publishedAt),
+							updatedAt: new Date()
+						})
+						.where(ownedArtifact(id))
+						.returning({ id: contentArtifact.id })
+				);
+			},
+			async delete({ tx, args: id }) {
+				requireOwned(
+					await tx
+						.delete(contentArtifact)
+						.where(ownedArtifact(id))
+						.returning({ id: contentArtifact.id })
+				);
+			}
+		}
+	});
+}

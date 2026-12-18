@@ -1,26 +1,22 @@
-import * as v from 'valibot';
-import { asQueryInternals } from '@rocicorp/zero/bindings';
+import { createQueries } from './queries.ts';
 import { defineMutators, mutatorFor } from './.hirsi/dist/src/definitions.js';
-import { schema, zql } from '#lib/zero/schema.js';
-import type { ZeroContext } from '#lib/zero/context.js';
+import { schema } from './schema.ts';
+import type { UuidV7 } from '#lib/utils/uuid.js';
 import { vUuidV7 } from '#lib/utils/validators.js';
 import {
 	createContentIdeaSchema,
 	updateContentIdeaSchema,
 	upsertContentSettingsSchema,
 	createContentArtifactSchema,
-	updateContentArtifactSchema
-} from '#lib/zero/mutators.js';
-
-function validator<S extends v.GenericSchema>(schema: S) {
-	return { parse: (value: unknown) => v.parse(schema, value) };
-}
+	updateContentArtifactSchema,
+	validator
+} from '#lib/zero/inputs.js';
 
 // These bodies run synchronously, including on replay. The authenticated server
-// independently validates ownership and executes the original Zero mutators.
-export function optimistic({ userID: userId }: ZeroContext) {
+// independently validates ownership inside the Drizzle transaction.
+export function optimistic({ userID: userId }: { userID: UuidV7 }) {
 	const define = mutatorFor(schema);
-	const settings = asQueryInternals(zql.contentSettings.where('userId', userId)).ast;
+	const settings = createQueries(userId).userSettings().ast;
 	return defineMutators({
 		contentIdea: {
 			create: define(validator(createContentIdeaSchema), ({ tx, args }) => {

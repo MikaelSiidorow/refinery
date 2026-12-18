@@ -2,6 +2,7 @@
 	"extends": "./.hirsi/packages/client/vendor/tsconfig.json",
 	"include": [
 		".hirsi/packages/client/src/client.ts",
+		".hirsi/packages/client/src/server.ts",
 		".hirsi/packages/client/src/node.ts",
 		".hirsi/packages/client/src/worker/client-worker.ts",
 		".hirsi/packages/client/src/query.svelte.ts",

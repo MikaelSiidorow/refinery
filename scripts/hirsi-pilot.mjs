@@ -6,7 +6,31 @@ import { opfsLevel } from '../pilot/.hirsi/dist/src/store/opfs/files.js';
 import { isQuery } from '@rocicorp/zero';
 import { asQueryInternals } from '@rocicorp/zero/bindings';
 import { runnerImport } from 'vite';
-import { schema } from '../src/lib/zero/zero-schema.gen.ts';
+import { schema as reference } from '../src/lib/zero/zero-schema.gen.ts';
+import { schema } from '../pilot/.hirsi/schema.ts';
+
+assert.deepEqual(Object.keys(schema.tables).sort(), [
+	'contentArtifact',
+	'contentIdea',
+	'contentSettings',
+	'user'
+]);
+for (const name of ['session', 'connectedAccount']) assert(!Object.hasOwn(schema.tables, name));
+const expected = JSON.parse(
+	JSON.stringify(reference.tables, (key, value) => (key === 'customType' ? undefined : value))
+);
+assert.deepEqual(schema.tables, expected);
+assert.deepEqual(schema.relationships, reference.relationships);
+console.log('Four Drizzle tables, keys, aliases, optional fields and relationships match');
+const {
+	module: { createQueries }
+} = await runnerImport('./pilot/queries.ts', { configFile: false });
+const {
+	module: { resolveQueries: hirsi }
+} = await runnerImport('./pilot/queries.server.ts', { configFile: false });
+const {
+	module: { resolveQueries: zero }
+} = await runnerImport('./src/lib/sync-queries.server.ts', { configFile: false });
 
 const {
 	module: { queries }
@@ -36,14 +60,23 @@ const artifact = {
 	...stamp
 };
 
-// Like Saha, pass the app's actual named query plans to the Hirsi client.
-function read(client, { query, args }) {
+const native = createQueries(userID);
+function plan({ query, args }) {
 	const { ast, format } = asQueryInternals(query.fn({ ctx: { userID }, args }));
-	return client.read({
-		name: query.queryName,
-		args: args === undefined ? [] : [args],
-		ast,
-		format
+	const name = query.queryName;
+	const values = args === undefined ? [] : [args];
+	const actual = native[name](...values);
+	assert.deepEqual(actual, { name, args: values, ast, format }, name);
+	return actual;
+}
+function read(client, request) {
+	return client.read(plan(request));
+}
+function transform(requests) {
+	return new Request('http://localhost/api/zero/get-queries', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(['transform', requests])
 	});
 }
 
@@ -121,6 +154,20 @@ try {
 		new Set(cases.map((q) => q.query.queryName)),
 		new Set(Object.keys(queries).filter((k) => isQuery(queries[k])))
 	);
+	assert.deepEqual(new Set(Object.keys(native)), new Set(cases.map((q) => q.query.queryName)));
+	const requests = cases.map((request, index) => {
+		const { name, args } = plan(request);
+		return { id: String(index), name, args };
+	});
+	for (const owner of [userID, other]) {
+		const result = await hirsi(transform(requests), owner);
+		const before = await zero(transform(requests), owner);
+		assert.deepEqual(JSON.parse(JSON.stringify(result)), JSON.parse(JSON.stringify(before)));
+	}
+	for (const name of ['session', 'connectedAccount', 'ideaById']) {
+		const result = await hirsi(transform([{ id: 'denied', name, args: ['invalid'] }]), userID);
+		assert.equal(result.queries[0].error, 'app');
+	}
 	for (const request of cases) {
 		assert.deepEqual(
 			read(host.client, request).map((row) => row.id),

@@ -14,7 +14,6 @@
 	import { setupAppShortcuts } from '#lib/hooks/use-keyboard-shortcuts.svelte.js';
 	import type { LayoutData } from './$types';
 	import { set_z } from '#lib/z.svelte.js';
-	import { queries } from '#lib/zero/queries.js';
 
 	const tracer = trace.getTracer('refinery-sync-client');
 
@@ -52,9 +51,9 @@
 
 	// Preload core queries and store promises for LoadingProvider
 	const preloads = [
-		z.preload(queries.allIdeas()),
-		z.preload(queries.userSettings()),
-		z.preload(queries.allArtifacts())
+		z.preload(z.queries.allIdeas()),
+		z.preload(z.queries.userSettings()),
+		z.preload(z.queries.allArtifacts())
 	];
 
 	onDestroy(() => {

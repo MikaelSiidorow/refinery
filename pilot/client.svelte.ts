@@ -1,14 +1,14 @@
-import { asQueryInternals } from '@rocicorp/zero/bindings';
-import type { HumanReadable, ReadonlyJSONValue } from '@rocicorp/zero';
-import { Client, type NamedQuery, type ReadableQuery } from './.hirsi/dist/src/client.js';
+import { createQueries } from './queries.ts';
+import { Client, type ReadableQuery } from './.hirsi/dist/src/client.js';
 import { query } from './.hirsi/dist/src/query.svelte.js';
 import Worker from './.hirsi/dist/src/worker/client-worker.js?worker';
-import { schema, type Schema } from '#lib/zero/schema.js';
-import type { Read, SyncClient, SyncOptions } from '#lib/z.svelte.js';
+import { schema } from './schema.ts';
+import type { SyncOptions } from '#lib/z.svelte.js';
 import { optimistic } from './mutators.ts';
 
-type Input = ReadonlyJSONValue | undefined;
-export function createSync({ userID, server, report }: SyncOptions): SyncClient {
+export function createSync({ userID, server, report }: SyncOptions) {
+	const queries = createQueries(userID);
+	const mutators = optimistic({ userID });
 	const client = new Client({
 		name: 'refinery',
 		schema,
@@ -16,7 +16,7 @@ export function createSync({ userID, server, report }: SyncOptions): SyncClient 
 		server,
 		port: new Worker(),
 		build: __APP_VERSION__,
-		mutators: optimistic({ userID }),
+		mutators,
 		onError: (error) => {
 			if (!error.retryable) report(error.code);
 		},
@@ -33,36 +33,23 @@ export function createSync({ userID, server, report }: SyncOptions): SyncClient 
 		if (level === 'memory' || blocked) report('storage_unavailable', level);
 	});
 
-	// Only the name and arguments go over the wire. The local view uses
-	// exactly the same per-user plan as the authenticated query handler.
-	function read<Table extends keyof Schema['tables'], In extends Input, Out extends Input, Row>({
-		query,
-		args
-	}: Read<Table, In, Out, Row>): ReadableQuery<HumanReadable<Row>> {
-		const { ast, format } = asQueryInternals(query.fn({ args, ctx: { userID } }));
-		return {
-			name: query.queryName,
-			args: args === undefined ? [] : [structuredClone(args) as NamedQuery['args'][number]],
-			ast,
-			format
-		};
-	}
-
 	return {
-		q(request) {
-			const current = query(() => client.view(read(request)));
+		queries,
+		mutators,
+		q<T>(request: ReadableQuery<T>) {
+			const current = query(() => client.view(request));
 			return {
 				get data() {
 					return current.data ?? [];
 				},
 				get details() {
 					const status = current.status;
-					return { type: status === 'cached' ? 'unknown' : status };
+					return { type: status === 'cached' ? ('unknown' as const) : status };
 				}
 			};
 		},
-		preload(request) {
-			const view = client.view(read(request), { ttl: '1m' });
+		preload<T>(request: ReadableQuery<T>) {
+			const view = client.view(request, { ttl: '1m' });
 			const { promise, resolve } = Promise.withResolvers<void>();
 			function check() {
 				const status = view.snapshot().status;
@@ -72,11 +59,8 @@ export function createSync({ userID, server, report }: SyncOptions): SyncClient 
 			check();
 			return { complete: promise, cleanup };
 		},
-		mutate({ mutator, args }) {
-			const write = client.mutate({
-				name: mutator.mutatorName,
-				args: args as NamedQuery['args'][number]
-			});
+		mutate(request: Parameters<Client['mutate']>[0]) {
+			const write = client.mutate(request);
 			// A memory-only worker cannot confirm a durable local save. In that case
 			// the server acknowledgement is the first safe point to leave the editor.
 			const confirmed = write.server.then((outcome) => {
@@ -91,3 +75,4 @@ export function createSync({ userID, server, report }: SyncOptions): SyncClient 
 		}
 	};
 }
+export type { Rows as Row } from './schema.ts';

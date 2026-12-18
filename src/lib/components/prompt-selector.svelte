@@ -3,11 +3,10 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { promptStrategies } from '#lib/prompts/strategies.js';
-	import type { Row } from '@rocicorp/zero';
+	import type { Row } from '#lib/sync-client.js';
 	import type { ExampleContent } from '#lib/prompts/types.js';
 	import { Copy, Check } from '@lucide/svelte';
 	import { get_z } from '#lib/z.svelte.js';
-	import { queries } from '#lib/zero/queries.js';
 	import { findRelevantIdeas, findRelevantArtifacts } from '#lib/prompts/example-matcher.js';
 
 	let {
@@ -27,7 +26,7 @@
 	const z = get_z();
 
 	// Fetch past content for examples
-	const pastIdeasQuery = z.q(queries.recentIdeasWithContent());
+	const pastIdeasQuery = z.q(z.queries.recentIdeasWithContent());
 	const pastIdeas = $derived(pastIdeasQuery.data);
 
 	let selectedStrategyId = $state<string | null>(null);
@@ -98,7 +97,7 @@
 	);
 
 	// Fetch all past artifacts for examples
-	const allArtifactsQuery = z.q(queries.allArtifacts());
+	const allArtifactsQuery = z.q(z.queries.allArtifacts());
 	const allArtifacts = $derived(allArtifactsQuery.data);
 
 	// Prepare examples for prompts using intelligent matching

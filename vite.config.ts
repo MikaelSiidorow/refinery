@@ -59,6 +59,18 @@ export default defineConfig({
 		alias:
 			sync === 'hirsi'
 				? {
+						'hirsi-client/definitions': fileURLToPath(
+							new URL('./pilot/.hirsi/dist/src/definitions.js', import.meta.url)
+						),
+						'hirsi-client/server': fileURLToPath(
+							new URL('./pilot/.hirsi/dist/src/server.js', import.meta.url)
+						),
+						'#lib/sync-writes.server.js': fileURLToPath(
+							new URL('./pilot/writes.server.ts', import.meta.url)
+						),
+						'#lib/sync-queries.server.js': fileURLToPath(
+							new URL('./pilot/queries.server.ts', import.meta.url)
+						),
 						'#lib/sync-client.js': fileURLToPath(
 							new URL('./pilot/client.svelte.ts', import.meta.url)
 						)
@@ -87,6 +99,25 @@ export default defineConfig({
 			experimental: { remoteFunctions: true },
 			tracing: { server: true }
 		}),
+		sync === 'hirsi' && {
+			name: 'check-hirsi-browser',
+			generateBundle(_, bundle) {
+				if (this.environment.name !== 'client') return;
+				const ids = Object.values(bundle).flatMap((chunk) =>
+					chunk.type === 'chunk' ? chunk.moduleIds : []
+				);
+				const blocked = ids.filter((id) =>
+					/node_modules\/(?:@rocicorp\/zero|zero-svelte|drizzle-zero|drizzle-orm)\/|src\/lib\/server\/db\//.test(
+						id
+					)
+				);
+				if (blocked.length)
+					this.error('Server or Zero dependency in the Hirsi browser bundle: ' + blocked[0]);
+				if (!ids.some((id) => id.endsWith('/pilot/client.svelte.ts')))
+					this.error('Hirsi client missing from browser bundle');
+				console.log('Hirsi browser bundle verified');
+			}
+		},
 		devtoolsJson()
 	],
 	define: {

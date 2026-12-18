@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
-	import type { Row } from '@rocicorp/zero';
+	import type { Row } from '#lib/sync-client.js';
 	import { formatRelativeTime } from '#lib/utils/date.js';
 	import { extractUrls, removeUrls } from '#lib/utils/url.js';
 	import UrlBadges from '#lib/components/url-badges.svelte';

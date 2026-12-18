@@ -1,9 +1,10 @@
 import { Z } from 'zero-svelte';
 import { mutators } from './zero/mutators';
 import { schema } from './zero/schema';
-import type { SyncClient, SyncOptions } from './z.svelte';
+import { queries } from './zero/queries';
+import type { SyncOptions } from './z.svelte';
 
-export function createSync({ userID, server, queryURL, report }: SyncOptions): SyncClient {
+export function createSync({ userID, server, queryURL, report }: SyncOptions) {
 	const z = new Z({
 		userID,
 		cacheURL: server,
@@ -21,12 +22,15 @@ export function createSync({ userID, server, queryURL, report }: SyncOptions): S
 		else if (state.name === 'connected') report('connected');
 	});
 	return {
-		q: (request) => z.q(request),
-		mutate: (request) => z.mutate(request),
-		preload: (request) => z.preload(request),
+		queries,
+		mutators,
+		q: z.q.bind(z),
+		mutate: z.mutate,
+		preload: z.preload.bind(z),
 		close() {
 			unsubscribe();
 			z.close();
 		}
 	};
 }
+export type { Row } from '@rocicorp/zero';

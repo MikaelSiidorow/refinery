@@ -117,7 +117,16 @@ try {
 	assert.equal(await recovered.inputValue(), edited);
 	offline = false;
 	assert.equal(await until(lookup, [userId, edited]), id);
-	console.log('Recovered the draft offline and synced it to Postgres');
+	const observer = await context.browser()!.newContext();
+	try {
+		await observer.addCookies([{ name: 'auth-session', value: token, url: origin }]);
+		const fresh = await observer.newPage();
+		await fresh.goto(url);
+		assert.equal(await fresh.getByPlaceholder('Idea title...').inputValue(), edited);
+	} finally {
+		await observer.close();
+	}
+	console.log('Recovered the draft offline and verified it in Postgres and a fresh client');
 
 	await page.getByRole('button', { name: 'New Artifact' }).click();
 	const body = page.getByPlaceholder('Write your content here...');
@@ -155,6 +164,10 @@ try {
 	await context.close();
 	context = await launch(token);
 	const stale = await context.newPage();
+	const interruptions: string[] = [];
+	stale.on('console', (message) => {
+		if (message.text().startsWith('[Sync] Sync interrupted')) interruptions.push(message.text());
+	});
 	await stale.goto(url);
 	const staleTitle = stale.getByPlaceholder('Idea title...');
 	await staleTitle.waitFor();
@@ -165,6 +178,7 @@ try {
 	await stale.getByText('Saved', { exact: true }).waitFor();
 	offline = false;
 	await stale.getByRole('alert').filter({ hasText: 'Sync interrupted' }).waitFor();
+	assert.match(interruptions.join('\n'), /mutation_rejected/);
 	assert.equal(await until(lookup, [other.userId, edited]), id);
 	assert.deepEqual(errors, []);
 	console.log('Server rejected a queued edit after ownership changed');

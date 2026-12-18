@@ -13,8 +13,6 @@
 	import PromptSelector from '#lib/components/prompt-selector.svelte';
 	import ArtifactCard from '#lib/components/artifact-card.svelte';
 	import { TagsInput } from '#lib/components/ui/tags-input/index.js';
-	import { queries } from '#lib/zero/queries.js';
-	import { mutators } from '#lib/zero/mutators.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { toast } from 'svelte-sonner';
 	import { createAutosaveForm } from '#lib/autosave-form.svelte.js';
@@ -26,15 +24,15 @@
 	const { params } = $props();
 
 	// Parameterized queries with reactive args using $derived
-	const ideasQuery = $derived(z.q(queries.ideaById(params.ideaId as UuidV7)));
+	const ideasQuery = $derived(z.q(z.queries.ideaById(params.ideaId as UuidV7)));
 	const idea = $derived(ideasQuery.data[0]);
 	const isLoading = $derived(isQueryLoading(ideasQuery));
 	const showNotFound = $derived(shouldShow404(idea, ideasQuery));
 
-	const settingsQuery = z.q(queries.userSettings());
+	const settingsQuery = z.q(z.queries.userSettings());
 	const settings = $derived(settingsQuery.data[0]);
 
-	const artifactsQuery = $derived(z.q(queries.artifactsByIdeaId(params.ideaId as UuidV7)));
+	const artifactsQuery = $derived(z.q(z.queries.artifactsByIdeaId(params.ideaId as UuidV7)));
 	const artifacts = $derived(artifactsQuery.data);
 
 	let promptSelectorOpen = $state(false);
@@ -80,7 +78,7 @@
 
 			const snapshot = $state.snapshot(values);
 			const write = z.mutate(
-				mutators.contentIdea.update({
+				z.mutators.contentIdea.update({
 					id: idea.id,
 					oneLiner: snapshot.oneLiner,
 					status: snapshot.status,
@@ -129,7 +127,7 @@
 		try {
 			const artifactId = generateId();
 			const write = z.mutate(
-				mutators.contentArtifact.create({
+				z.mutators.contentArtifact.create({
 					id: artifactId,
 					ideaId: idea.id,
 					title: undefined,
@@ -152,7 +150,7 @@
 		try {
 			const artifactId = generateId();
 			const write = z.mutate(
-				mutators.contentArtifact.create({
+				z.mutators.contentArtifact.create({
 					id: artifactId,
 					ideaId: idea.id,
 					title: undefined,
@@ -185,7 +183,7 @@
 		if (!artifactToDelete) return;
 
 		try {
-			const write = z.mutate(mutators.contentArtifact.delete(artifactToDelete as UuidV7));
+			const write = z.mutate(z.mutators.contentArtifact.delete(artifactToDelete as UuidV7));
 			await write.client;
 			deleteDialogOpen = false;
 			artifactToDelete = null;

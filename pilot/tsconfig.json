@@ -1,5 +1,13 @@
 {
 	"extends": "../tsconfig.json",
-	"compilerOptions": { "types": ["$app/types", "vite/client", "svelte", "node"] },
-	"include": ["*.ts", "../src/**/*.d.ts"]
+	"compilerOptions": {
+		"types": ["$app/types", "vite/client", "svelte", "node"],
+		"paths": {
+			"hirsi-client/*": ["./.hirsi/dist/src/*"],
+			"#lib/sync-writes.server.js": ["./writes.server.ts"],
+			"#lib/sync-client.js": ["./client.svelte.ts"],
+			"#lib/sync-queries.server.js": ["./queries.server.ts"]
+		}
+	},
+	"include": ["*.ts", "../src/**/*.ts", "../src/**/*.svelte", "../.svelte-kit/types/**/$types.d.ts"]
 }
