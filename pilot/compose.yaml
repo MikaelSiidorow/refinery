@@ -25,3 +25,9 @@ services:
         ]
       interval: 2s
       retries: 30
+  rm:
+    image: hirsi:standalone
+  syncer:
+    image: hirsi-syncer:standalone
+    healthcheck:
+      test: ['CMD-SHELL', 'nc -w 2 127.0.0.1 4848 </dev/null']

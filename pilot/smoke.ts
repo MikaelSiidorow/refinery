@@ -94,10 +94,23 @@ try {
 	assert.equal(await title.inputValue(), original);
 	console.log('Idea created and opened in a second tab');
 
-	offline = true;
-	for (const socket of sockets) socket.destroy();
+	// A tab suspended inside the autosave delay can hold a draft outside
+	// the mutation queue. Pause timers before freezing so autosave cannot race CDP.
+	const lifecycle = await context.newCDPSession(editor);
+	const now = Date.now();
+	await context.clock.install({ time: now });
+	await context.clock.pauseAt(now + 1000);
 	const edited = 'offline ' + randomUUID();
 	await title.fill(edited);
+	await lifecycle.send('Page.setWebLifecycleState', { state: 'frozen' });
+	await delay(750);
+	assert.equal((await db.query(lookup, [userId, original])).rowCount, 1);
+	offline = true;
+	for (const socket of sockets) socket.destroy();
+	await lifecycle.send('Page.setWebLifecycleState', { state: 'active' });
+	await context.clock.resume();
+	assert.equal(await title.inputValue(), edited);
+	console.log('Resumed a draft frozen inside the autosave delay with sync disconnected');
 	await editor.getByText('Saved', { exact: true }).waitFor();
 	assert.equal(await until(lookup, [userId, original]), id);
 	const browser = context.browser();
