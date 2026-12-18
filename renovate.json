@@ -66,13 +66,6 @@
 			"groupName": "Drizzle"
 		},
 		{
-			"description": "Merge and deploy before the matching Zero npm update",
-			"matchDatasources": ["docker"],
-			"matchPackageNames": ["rocicorp/zero"],
-			"groupName": "zero-cache image",
-			"automerge": false
-		},
-		{
 			"description": "pino 10.4 crashes the Vite SSR dev server when loading pino-pretty (pinojs/pino#2529)",
 			"matchPackageNames": ["pino"],
 			"allowedVersions": "<10.4.0"
