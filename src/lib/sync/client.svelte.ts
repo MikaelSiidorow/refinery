@@ -1,7 +1,7 @@
 import { createQueries } from './queries.ts';
-import { Client, type ReadableQuery } from './.hirsi/dist/src/client.js';
-import { query } from './.hirsi/dist/src/query.svelte.js';
-import Worker from './.hirsi/dist/src/worker/client-worker.js?worker';
+import { Client, type ReadableQuery } from '../../../pilot/.hirsi/dist/src/client.js';
+import { query } from '../../../pilot/.hirsi/dist/src/query.svelte.js';
+import Worker from '../../../pilot/.hirsi/dist/src/worker/client-worker.js?worker';
 import { schema } from './schema.ts';
 import type { SyncOptions } from '#lib/z.svelte.js';
 import { optimistic } from './mutators.ts';

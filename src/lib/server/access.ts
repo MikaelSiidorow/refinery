@@ -63,6 +63,6 @@ export function enforcePendingAccessRoute(locals: App.Locals) {
 // Group IDs and acknowledgements are assigned by the syncer. Serve Hirsi
 // callbacks only on the private instance, even for an approved browser user.
 export function requireSyncUser(locals: App.Locals) {
-	if (__HIRSI__ && process.env.HIRSI_CALLBACKS !== '1') error(404, 'Not found');
+	if (process.env.HIRSI_CALLBACKS !== '1') error(404, 'Not found');
 	return requireApprovedUser(locals);
 }

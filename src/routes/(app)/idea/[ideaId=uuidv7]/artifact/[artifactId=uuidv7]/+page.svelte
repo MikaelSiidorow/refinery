@@ -11,7 +11,7 @@
 	import PromptSelector from '#lib/components/prompt-selector.svelte';
 	import { createAutosaveForm } from '#lib/autosave-form.svelte.js';
 	import type { UuidV7 } from '#lib/utils.js';
-	import { isQueryLoading, shouldShow404 } from '#lib/zero/query-helpers.js';
+	import { isQueryLoading, shouldShow404 } from '#lib/sync/query-helpers.js';
 	import { ArtifactPageSkeleton } from '#lib/components/skeletons/index.js';
 
 	const z = get_z();

@@ -4,12 +4,14 @@
 		"noUncheckedIndexedAccess": true,
 		"noUnusedLocals": true,
 		"sourceMap": true,
-		"strict": true
+		"strict": true,
+		"paths": { "hirsi-client/*": ["./pilot/.hirsi/dist/src/*"] }
 	},
 	"include": [
 		"*.js",
 		"*.ts",
 		"scripts/**/*.ts",
+		"pilot/*.ts",
 		"scripts/**/*.js",
 		".svelte-kit/types/**/$types.d.ts",
 		"vite.config.js",

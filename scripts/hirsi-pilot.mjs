@@ -1,12 +1,9 @@
-// Run after pilot/prepare.sh and pnpm zero:generate. See pilot/README.md.
+// Run after pilot/prepare.sh. See pilot/README.md.
 import assert from 'node:assert/strict';
 import { nodeClient } from '../pilot/.hirsi/dist/src/node.js';
 import { memoryDir } from '../pilot/.hirsi/dist/src/store/memory-level.js';
 import { opfsLevel } from '../pilot/.hirsi/dist/src/store/opfs/files.js';
-import { isQuery } from '@rocicorp/zero';
-import { asQueryInternals } from '@rocicorp/zero/bindings';
 import { runnerImport } from 'vite';
-import { schema as reference } from '../src/lib/zero/zero-schema.gen.ts';
 import { schema } from '../pilot/.hirsi/schema.ts';
 
 assert.deepEqual(Object.keys(schema.tables).sort(), [
@@ -16,26 +13,15 @@ assert.deepEqual(Object.keys(schema.tables).sort(), [
 	'user'
 ]);
 for (const name of ['session', 'connectedAccount']) assert(!Object.hasOwn(schema.tables, name));
-const expected = JSON.parse(
-	JSON.stringify(reference.tables, (key, value) => (key === 'customType' ? undefined : value))
-);
-assert.deepEqual(schema.tables, expected);
-assert.deepEqual(schema.relationships, reference.relationships);
-console.log('Four Drizzle tables, keys, aliases, optional fields and relationships match');
+assert.equal(schema.tables.contentIdea.columns.tags.type, 'json');
+assert.equal(schema.tables.contentIdea.columns.createdAt.type, 'number');
+assert.equal(schema.tables.contentArtifact.columns.plannedPublishDate.optional, true);
 const {
 	module: { createQueries }
-} = await runnerImport('./pilot/queries.ts', { configFile: false });
+} = await runnerImport('./src/lib/sync/queries.ts', { configFile: false });
 const {
 	module: { resolveQueries: hirsi }
-} = await runnerImport('./pilot/queries.server.ts', { configFile: false });
-const {
-	module: { resolveQueries: zero }
-} = await runnerImport('./src/lib/sync-queries.server.ts', { configFile: false });
-
-const {
-	module: { queries }
-} = await runnerImport('./src/lib/zero/queries.ts', { configFile: false });
-
+} = await runnerImport('./src/lib/sync/queries.server.ts', { configFile: false });
 const userID = '01930000-0000-7000-8000-000000000001';
 const id = '01930000-0000-7000-8000-000000000002';
 const other = '01930000-0000-7000-8000-000000000003';
@@ -60,18 +46,7 @@ const artifact = {
 	...stamp
 };
 
-const native = createQueries(userID);
-function plan({ query, args }) {
-	const { ast, format } = asQueryInternals(query.fn({ ctx: { userID }, args }));
-	const name = query.queryName;
-	const values = args === undefined ? [] : [args];
-	const actual = native[name](...values);
-	assert.deepEqual(actual, { name, args: values, ast, format }, name);
-	return actual;
-}
-function read(client, request) {
-	return client.read(plan(request));
-}
+const queries = createQueries(userID);
 function transform(requests) {
 	return new Request('http://localhost/api/zero/get-queries', {
 		method: 'POST',
@@ -82,7 +57,7 @@ function transform(requests) {
 
 const {
 	module: { optimistic }
-} = await runnerImport('./pilot/mutators.ts', { configFile: false });
+} = await runnerImport('./src/lib/sync/mutators.ts', { configFile: false });
 const operations = Object.values(optimistic({ userID })).flatMap((group) => Object.values(group));
 const handlers = Object.fromEntries(operations.map((op) => [op.mutationName, op.optimistic]));
 assert.equal(operations.length, 6);
@@ -137,7 +112,7 @@ try {
 		name: 'contentSettings.upsert',
 		args: { id: other, ...fields, targetAudience: 'updated' }
 	}).saved;
-	assert.equal(read(host.client, queries.userSettings())[0].targetAudience, 'updated');
+	assert.equal(host.client.read(queries.userSettings())[0].targetAudience, 'updated');
 	const cases = [
 		queries.allIdeas(),
 		queries.inboxIdeas(),
@@ -150,19 +125,17 @@ try {
 		queries.recentIdeasWithContent(),
 		queries.allArtifacts()
 	];
-	assert.deepEqual(
-		new Set(cases.map((q) => q.query.queryName)),
-		new Set(Object.keys(queries).filter((k) => isQuery(queries[k])))
-	);
-	assert.deepEqual(new Set(Object.keys(native)), new Set(cases.map((q) => q.query.queryName)));
-	const requests = cases.map((request, index) => {
-		const { name, args } = plan(request);
-		return { id: String(index), name, args };
-	});
+	assert.equal(cases.length, 10);
+	assert.deepEqual(new Set(Object.keys(queries)), new Set(cases.map((q) => q.name)));
+	const requests = cases.map(({ name, args }, index) => ({ id: String(index), name, args }));
 	for (const owner of [userID, other]) {
 		const result = await hirsi(transform(requests), owner);
-		const before = await zero(transform(requests), owner);
-		assert.deepEqual(JSON.parse(JSON.stringify(result)), JSON.parse(JSON.stringify(before)));
+		assert.equal(result.userID, owner);
+		assert.equal(result.queries.length, cases.length);
+		for (const [index, response] of result.queries.entries()) {
+			assert.equal(response.name, cases[index].name);
+			assert.ok(JSON.stringify(response.ast).includes(owner));
+		}
 	}
 	for (const name of ['session', 'connectedAccount', 'ideaById']) {
 		const result = await hirsi(transform([{ id: 'denied', name, args: ['invalid'] }]), userID);
@@ -170,14 +143,14 @@ try {
 	}
 	for (const request of cases) {
 		assert.deepEqual(
-			read(host.client, request).map((row) => row.id),
+			host.client.read(request).map((row) => row.id),
 			[id],
-			request.query.queryName
+			request.name
 		);
 	}
-	assert.deepEqual(read(host.client, queries.ideaById(other)), []);
-	assert.deepEqual(read(host.client, queries.artifactById(other)), []);
-	assert.equal(read(host.client, queries.artifactById(id))[0].plannedPublishDate, null);
+	assert.deepEqual(host.client.read(queries.ideaById(other)), []);
+	assert.deepEqual(host.client.read(queries.artifactById(other)), []);
+	assert.equal(host.client.read(queries.artifactById(id))[0].plannedPublishDate, null);
 	await host.client.mutate({ name: 'contentIdea.update', args: { id, oneLiner: 'Edited offline' } })
 		.saved;
 } finally {
@@ -188,7 +161,7 @@ try {
 const reopened = open();
 try {
 	await reopened.client.loaded;
-	const [row] = read(reopened.client, queries.ideaById(id));
+	const [row] = reopened.client.read(queries.ideaById(id));
 	assert.equal(row.oneLiner, 'Edited offline');
 	assert.deepEqual(row.tags, idea.tags);
 	assert.equal(row.createdAt, stamp.createdAt);

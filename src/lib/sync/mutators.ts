@@ -1,5 +1,5 @@
 import { createQueries } from './queries.ts';
-import { defineMutators, mutatorFor } from './.hirsi/dist/src/definitions.js';
+import { defineMutators, mutatorFor } from '../../../pilot/.hirsi/dist/src/definitions.js';
 import { schema } from './schema.ts';
 import type { UuidV7 } from '#lib/utils/uuid.js';
 import { vUuidV7 } from '#lib/utils/validators.js';
@@ -10,7 +10,7 @@ import {
 	createContentArtifactSchema,
 	updateContentArtifactSchema,
 	validator
-} from '#lib/zero/inputs.js';
+} from '#lib/sync/inputs.js';
 
 // These bodies run synchronously, including on replay. The authenticated server
 // independently validates ownership inside the Drizzle transaction.

@@ -16,7 +16,7 @@
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { toast } from 'svelte-sonner';
 	import { createAutosaveForm } from '#lib/autosave-form.svelte.js';
-	import { isQueryLoading, shouldShow404 } from '#lib/zero/query-helpers.js';
+	import { isQueryLoading, shouldShow404 } from '#lib/sync/query-helpers.js';
 	import { IdeaPageSkeleton } from '#lib/components/skeletons/index.js';
 
 	const z = get_z();

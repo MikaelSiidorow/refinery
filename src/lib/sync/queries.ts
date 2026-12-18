@@ -1,10 +1,10 @@
-import { defineQueries, defineQuery } from './.hirsi/dist/src/definitions.js';
+import { defineQueries, defineQuery } from '../../../pilot/.hirsi/dist/src/definitions.js';
 import * as v from 'valibot';
 import { zql } from './schema.ts';
 import { vUuidV7 } from '#lib/utils/validators.js';
 import { ARTIFACT_TYPES } from '#lib/constants/artifact-types.js';
 
-import { validator } from '#lib/zero/inputs.js';
+import { validator } from '#lib/sync/inputs.js';
 import type { UuidV7 } from '#lib/utils/uuid.js';
 export function createQueries(userID: UuidV7) {
 	return defineQueries({

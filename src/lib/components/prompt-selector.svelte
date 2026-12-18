@@ -3,7 +3,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { promptStrategies } from '#lib/prompts/strategies.js';
-	import type { Row } from '#lib/sync-client.js';
+	import type { Row } from '#lib/sync/client.svelte.js';
 	import type { ExampleContent } from '#lib/prompts/types.js';
 	import { Copy, Check } from '@lucide/svelte';
 	import { get_z } from '#lib/z.svelte.js';

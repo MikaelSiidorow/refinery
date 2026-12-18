@@ -9,7 +9,7 @@
 	import UrlBadges from '#lib/components/url-badges.svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { isNonEmpty } from '#lib/utils.js';
-	import { isQueryLoading } from '#lib/zero/query-helpers.js';
+	import { isQueryLoading } from '#lib/sync/query-helpers.js';
 	import { DashboardSkeleton } from '#lib/components/skeletons/index.js';
 	import { PersistedState } from 'runed';
 

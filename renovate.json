@@ -66,12 +66,6 @@
 			"groupName": "Drizzle"
 		},
 		{
-			"description": "The zero-cache image must be deployed first (enforced by Enforce Version Policy)",
-			"matchPackageNames": ["@rocicorp/zero", "zero-svelte", "drizzle-zero"],
-			"groupName": "Zero",
-			"automerge": false
-		},
-		{
 			"description": "Merge and deploy before the matching Zero npm update",
 			"matchDatasources": ["docker"],
 			"matchPackageNames": ["rocicorp/zero"],

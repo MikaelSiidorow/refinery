@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { WithChildren } from 'bits-ui';
 	import { onDestroy, untrack } from 'svelte';
-	import { createSync } from '#lib/sync-client.js';
+	import { createSync } from '#lib/sync/client.svelte.js';
 	import { trace, SpanStatusCode } from '@opentelemetry/api';
-	import { PUBLIC_SERVER, PUBLIC_QUERY_URL } from '$app/env/public';
+	import { PUBLIC_SERVER } from '$app/env/public';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import AppSidebar from '#lib/components/layout/app-sidebar.svelte';
@@ -25,7 +25,6 @@
 		createSync({
 			userID: initialUserId,
 			server: PUBLIC_SERVER!,
-			queryURL: PUBLIC_QUERY_URL,
 			report: reportSyncError
 		})
 	);

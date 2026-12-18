@@ -11,8 +11,7 @@ WORKDIR /app
 FROM base AS deps
 
 # Copy dependency files
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
-COPY patches ./patches
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN npm install --global "pnpm@$(node -p 'require("./package.json").devEngines.packageManager.version')"
 
 # Install dependencies
@@ -28,10 +27,9 @@ FROM source AS app-builder
 # Build metadata (passed from CI)
 ARG GITHUB_SHA=unknown
 ARG GITHUB_REF_NAME=unknown
-ARG REFINERY_SYNC=zero
 
-# Derive the selected sync schema from the Drizzle tables in this build.
-RUN if [ "$REFINERY_SYNC" = hirsi ]; then node pilot/generate.mjs; else pnpm zero:generate; fi
+# Generate the wire schema from the Drizzle tables in this build.
+RUN node pilot/generate.mjs
 
 # Build application with metadata
 ENV GITHUB_SHA=${GITHUB_SHA}

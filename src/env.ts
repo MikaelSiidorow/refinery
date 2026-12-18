@@ -4,7 +4,6 @@ import { defineEnvVars } from '@sveltejs/kit/env';
 // call sites check for the ones they need.
 export const variables = defineEnvVars({
 	PUBLIC_SERVER: { public: true, schema: (input) => input },
-	PUBLIC_QUERY_URL: { public: true, schema: (input) => input },
 	ENCRYPTION_KEY: { schema: (input) => input },
 	GITHUB_CLIENT_ID: { schema: (input) => input },
 	GITHUB_CLIENT_SECRET: { schema: (input) => input },

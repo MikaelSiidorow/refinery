@@ -1,19 +1,19 @@
 import type { RequestHandler } from './$types';
-import { push } from '#lib/sync-writes.server.js';
+import { push } from '#lib/sync/writes.server.js';
 import { trace, SpanStatusCode } from '@opentelemetry/api';
 import { requireSyncUser } from '#lib/server/access.js';
 
-const tracer = trace.getTracer('refinery-zero');
+const tracer = trace.getTracer('refinery-hirsi');
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	const user = requireSyncUser(locals);
 
-	return tracer.startActiveSpan('zero.mutate', async (span) => {
+	return tracer.startActiveSpan('hirsi.mutate', async (span) => {
 		span.setAttribute('user.id', user.id);
 
 		try {
 			const response = await push(request, user.id, async (name, args, apply) => {
-				return tracer.startActiveSpan('zero.mutator', async (mutatorSpan) => {
+				return tracer.startActiveSpan('hirsi.mutator', async (mutatorSpan) => {
 					mutatorSpan.setAttribute('mutator.name', name);
 					mutatorSpan.setAttribute('mutator.argsSize', JSON.stringify(args)?.length ?? 0);
 

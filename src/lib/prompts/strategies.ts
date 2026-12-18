@@ -1,5 +1,5 @@
 import type { PromptStrategy } from './types';
-import type { Row } from '#lib/sync-client.js';
+import type { Row } from '#lib/sync/client.svelte.js';
 
 // Helper to format past artifacts as examples
 function formatArtifactExamples(artifacts: Row['contentArtifact'][], limit = 2): string {

@@ -1,5 +1,5 @@
 import type { RequestHandler } from './$types';
-import { resolveQueries } from '#lib/sync-queries.server.js';
+import { resolveQueries } from '#lib/sync/queries.server.js';
 import { requireSyncUser } from '#lib/server/access.js';
 
 export const POST: RequestHandler = async ({ request, locals }) => {

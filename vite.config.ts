@@ -51,31 +51,16 @@ function getBuildMetadata() {
 const meta = getBuildMetadata();
 const appVersion = packageJson.version;
 
-const sync = process.env.REFINERY_SYNC ?? 'zero';
-if (sync !== 'zero' && sync !== 'hirsi') throw new Error('Expected REFINERY_SYNC=zero or hirsi');
-
 export default defineConfig({
 	resolve: {
-		alias:
-			sync === 'hirsi'
-				? {
-						'hirsi-client/definitions': fileURLToPath(
-							new URL('./pilot/.hirsi/dist/src/definitions.js', import.meta.url)
-						),
-						'hirsi-client/server': fileURLToPath(
-							new URL('./pilot/.hirsi/dist/src/server.js', import.meta.url)
-						),
-						'#lib/sync-writes.server.js': fileURLToPath(
-							new URL('./pilot/writes.server.ts', import.meta.url)
-						),
-						'#lib/sync-queries.server.js': fileURLToPath(
-							new URL('./pilot/queries.server.ts', import.meta.url)
-						),
-						'#lib/sync-client.js': fileURLToPath(
-							new URL('./pilot/client.svelte.ts', import.meta.url)
-						)
-					}
-				: {}
+		alias: {
+			'hirsi-client/definitions': fileURLToPath(
+				new URL('./pilot/.hirsi/dist/src/definitions.js', import.meta.url)
+			),
+			'hirsi-client/server': fileURLToPath(
+				new URL('./pilot/.hirsi/dist/src/server.js', import.meta.url)
+			)
+		}
 	},
 	worker: { format: 'es' },
 	plugins: [
@@ -99,7 +84,7 @@ export default defineConfig({
 			experimental: { remoteFunctions: true },
 			tracing: { server: true }
 		}),
-		sync === 'hirsi' && {
+		{
 			name: 'check-hirsi-build',
 			generateBundle(_, bundle) {
 				const browser = this.environment.name === 'client';
@@ -113,7 +98,7 @@ export default defineConfig({
 						(browser && /node_modules\/drizzle-orm\/|src\/lib\/server\/db\//.test(id))
 				);
 				if (blocked) this.error('Unexpected dependency in Hirsi build: ' + blocked);
-				const entry = browser ? '/pilot/client.svelte.ts' : '/pilot/writes.server.ts';
+				const entry = browser ? '/src/lib/sync/client.svelte.ts' : '/src/lib/sync/writes.server.ts';
 				if (!ids.some((id) => id.endsWith(entry))) this.error('Missing Hirsi module: ' + entry);
 				console.log(browser ? 'Hirsi browser bundle verified' : 'Hirsi server bundle verified');
 			}
@@ -121,7 +106,6 @@ export default defineConfig({
 		devtoolsJson()
 	],
 	define: {
-		__HIRSI__: JSON.stringify(sync === 'hirsi'),
 		__APP_VERSION__: JSON.stringify(appVersion),
 		__BUILD_TIME__: JSON.stringify(meta.buildTime),
 		__COMMIT_SHA__: JSON.stringify(meta.commitSha),
