@@ -8,13 +8,10 @@ is unchanged PostgreSQL application data. The disposable setup in
 
 ## Prepare before scheduling downtime
 
-- Run the manual Refinery workflow in private Hirsi Actions on the reviewed
-  revision. Review the pinned public commit before each update. It runs with
-  access to private source. The workflow builds locally without exporting
-  caches, artifacts or credentials to public Refinery jobs.
-- Stage the reviewed native app, standalone manager and syncer by immutable
-  digest in an authorized private registry. The verification workflow does
-  not publish them. Verify cluster pull access. Keep the existing app and
+- Follow the [release steps](../docs/DEPLOY.md) for the private shared
+  manager and syncer and the separately versioned Refinery app. Test the
+  app against that exact Hirsi release. Record immutable digests and
+  verify cluster pull access. Keep the existing app and
   Zero digests, configuration, replica volume and upstream slot for rollback.
 - Check the Systems manifests and actual deployment on Olympus. The
   application database is host PostgreSQL behind `refinery-db`. Verify the

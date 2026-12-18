@@ -11,7 +11,7 @@ forks. No external Zero package or image is needed.
 
 Use Node 26 and pnpm from the root package manifest. Set HIRSI to the
 absolute path of a private Hirsi checkout at 5a568ee26aea0b95a0c31475b0734827ac6b7b23
-including its parent. The preparation step exports the pinned app sources and
+or use the registry instructions below. The preparation step exports the pinned app sources and
 notices into the ignored pilot/.hirsi directory. Run it again after changing
 the Drizzle schema. Never commit or upload this directory.
 
@@ -24,6 +24,13 @@ node scripts/hirsi-pilot.mjs
 pnpm exec playwright install --with-deps --only-shell chromium
 bash pilot/verify.sh "$HIRSI"
 ```
+
+To use released packages instead of a Hirsi checkout, sign in to GHCR
+with read access to the private Hirsi packages. Substitute
+`bash pilot/prepare.sh --registry` and `bash pilot/verify.sh --registry`
+for the two commands taking a checkout. Both use the same commit from
+[hirsi-revision](hirsi-revision). The SDK contains the TypeScript sources,
+notices and bootstrap SQL. Only the manager and syncer run as services.
 
 Use a dedicated Linux runner with Docker Compose and Buildx. The script
 creates a disposable project and removes its volumes on exit. PostgreSQL

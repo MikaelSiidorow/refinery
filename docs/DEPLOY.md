@@ -1,21 +1,32 @@
 # Deploying Refinery
 
 The production manifests live in Systems on Olympus. The public Refinery
-repository builds the migration and Drizzle Studio images. It does not roll
+repository builds migration and Drizzle Studio images on main and the private
+app on manual dispatch. It does not roll
 out the app. Follow the [maintenance plan](../pilot/maintenance.md) when
 switching an existing database. Keep the existing deployment serving until
 the maintenance window.
 
 ## Build and stage
 
-1. Review the public application commit and the private Hirsi pins.
-   The manual workflow in the private Hirsi repository runs the full
-   build and browser suite. A build without publication is the default.
-2. Stage versioned app, manager and syncer images in private GHCR.
-   Verify the three digests and private pull access from the cluster.
+1. In Hirsi, use **Release standalone Hirsi** on main to publish the
+   revision in [hirsi-revision](../pilot/hirsi-revision) if absent. Reuse
+   the same private `hirsi/manager`, `hirsi/syncer` and `hirsi/sdk` packages
+   across apps. Record the runtime digests. Keep the SDK off the cluster.
+2. Restrict Refinery's `app-release` environment to main with reviewer
+   approval. Set environment variable `HIRSI_PACKAGES_USER` and secret
+   `HIRSI_PACKAGES_READ` for a dedicated account with read-only access to
+   the three packages. Keep this access out of pull requests. Confirm the
+   existing `refinery/app` package is private and grants Refinery Actions
+   write access. The workflow refuses a public package or reused tag.
+3. Run **Verify and release Refinery** on main. It verifies without pushing
+   by default. Select publish to push the tested app after the full suite
+   passes. The public log suppresses private build output. Reproduce
+   failures on a trusted runner using the [pilot commands](../pilot/README.md).
+   Record the app digest and verify cluster pull access to all three images.
    Retain the previous images, encryption key, PostgreSQL recovery point
    and replica storage for rollback.
-3. Render the staged Systems configuration with the approved digests.
+4. Render the staged Systems configuration with the approved digests.
    Confirm Secrets, publication membership, slot and disk capacity before
    routing traffic. Changes to the active Flux path can start a rollout.
 

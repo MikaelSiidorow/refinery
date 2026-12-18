@@ -42,11 +42,25 @@ echo 'Migration replay and backup restore preserved all six tables'
 if [[ ${1:-} == --database-only ]]; then exit 0; fi
 
 server=${1:?Pass the Hirsi checkout}
-test "$(git -C "$server" rev-parse HEAD)" = 5a568ee26aea0b95a0c31475b0734827ac6b7b23
+rev=$(<pilot/hirsi-revision)
+test "$(<pilot/.hirsi/revision)" = "$rev"
 docker build --target app-runtime -t refinery-app:pilot -f Dockerfile.app .
-(cd "$server" && docker buildx bake -f docker/standalone.hcl --load)
+if [[ $server == --registry ]]; then
+  for component in manager syncer; do
+    image=ghcr.io/mikaelsiidorow/hirsi/$component:$rev
+    docker pull "$image"
+    if [[ $component == manager ]]; then
+      docker tag "$image" hirsi:standalone
+    else
+      docker tag "$image" hirsi-syncer:standalone
+    fi
+  done
+else
+  test "$(git -C "$server" rev-parse HEAD)" = "$rev"
+  (cd "$server" && docker buildx bake -f docker/standalone.hcl --load)
+fi
 pg createdb -U postgres refinery_pilot_cvr
-pg psql -X -U postgres -d refinery_pilot -v app=refinerypilot -v shard=0 <"$server/docker/standalone.sql"
+pg psql -X -U postgres -d refinery_pilot -v app=refinerypilot -v shard=0 <pilot/.hirsi/docker/standalone.sql
 stack up -d --wait app web rm
 stack up -d --wait syncer
 snapshot refinery_pilot after

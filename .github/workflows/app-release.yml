@@ -1,0 +1,80 @@
+name: Verify and release Refinery
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tested private app image
+        type: boolean
+        default: false
+
+concurrency:
+  group: refinery-app-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  app:
+    if: github.repository == 'MikaelSiidorow/refinery' && github.ref == 'refs/heads/main'
+    environment: app-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '26.15.1'
+          package-manager-cache: false
+      - name: Install public dependencies
+        run: |
+          echo "VERSION=$(node -p 'require("./package.json").version')" >> "$GITHUB_ENV"
+          npm install --global "pnpm@$(node -p 'require("./package.json").devEngines.packageManager.version')"
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Authenticate to private Hirsi packages
+        env:
+          TOKEN: ${{ secrets.HIRSI_PACKAGES_READ }}
+          USERNAME: ${{ vars.HIRSI_PACKAGES_USER }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$USERNAME" --password-stdin
+      # No source, build output, cache or artifacts in this public repository.
+      - name: Verify the SDK, app, Chromium and PostgreSQL against released services
+        run: |
+          trap 'docker logout ghcr.io' EXIT
+          for check in 'bash pilot/prepare.sh --registry' 'pnpm check' 'pnpm lint' 'node scripts/hirsi-pilot.mjs' 'bash pilot/verify.sh --registry'; do
+            echo "Running $check"
+            $check >/dev/null 2>&1 || { echo "::error::$check failed. Reproduce on a private runner."; exit 1; }
+          done
+      - name: Require a private app package and an unused version
+        if: inputs.publish
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        with:
+          script: |
+            const route = 'GET /users/{username}/packages/{package_type}/{package_name}';
+            const params = {username: context.repo.owner, package_type: 'container', package_name: 'refinery/app'};
+            const {data} = await github.request(route, params);
+            if (data.visibility !== 'private') throw Error('refinery/app must be private');
+            for await (const {data} of github.paginate.iterator(route + '/versions', {...params, per_page: 100})) {
+              if (data.some(v => v.metadata.container.tags.includes(process.env.VERSION))) {
+                throw Error('Version already published');
+              }
+            }
+      - uses: docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121 # v4.1.0
+        if: inputs.publish
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Publish only the tested app
+        if: inputs.publish
+        shell: bash
+        run: |
+          image=ghcr.io/mikaelsiidorow/refinery/app
+          docker tag refinery-app:pilot "$image:$VERSION"
+          docker push "$image:$VERSION" | tee "$RUNNER_TEMP/push.log"
+          digest=$(awk '$2 == "digest:" {print $3}' "$RUNNER_TEMP/push.log")
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "$image@$digest" >> "$GITHUB_STEP_SUMMARY"

@@ -5,7 +5,7 @@ Refinery is a local-first content bank built with SvelteKit, PostgreSQL, Drizzle
 ## Development
 
 Use Node 26 and pnpm as pinned in `package.json`. Building the app requires
-access to the private Hirsi repository. Follow the [setup and test guide](pilot/README.md)
+the private Hirsi SDK or a Hirsi checkout. Follow the [setup and test guide](pilot/README.md)
 to prepare the pinned sources. Keep them out of public commits, caches and releases.
 
 ```sh
@@ -24,8 +24,8 @@ Public checkouts can run `bash pilot/verify.sh --database-only` without Hirsi.
 
 Every PR must increase the root package version. Public CI checks the public
 source, builds migration and Drizzle Studio images, and tests PostgreSQL
-recovery. Private Hirsi CI checks the complete app, runs the browser tests
-and stages release images only on an explicit publication request.
+recovery. The manual Refinery workflow checks the complete app against
+released Hirsi services and publishes the app only on explicit request.
 Merging this repository does not change the live app. See the
 [maintenance plan](pilot/maintenance.md) for the switch and rollback.
 
