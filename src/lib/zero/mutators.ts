@@ -8,12 +8,12 @@ import { IDEA_STATUSES } from '#lib/constants/idea-statuses.js';
 import { ARTIFACT_TYPES } from '#lib/constants/artifact-types.js';
 import { ARTIFACT_STATUSES } from '#lib/constants/artifact-statuses.js';
 
-const createContentIdeaSchema = v.object({
+export const createContentIdeaSchema = v.object({
 	id: vUuidV7(),
 	oneLiner: vShortString()
 });
 
-const updateContentIdeaSchema = v.object({
+export const updateContentIdeaSchema = v.object({
 	id: vUuidV7(),
 	oneLiner: v.optional(vShortString()),
 	status: v.optional(v.picklist(IDEA_STATUSES)),
@@ -21,14 +21,15 @@ const updateContentIdeaSchema = v.object({
 	tags: v.optional(v.array(v.string()))
 });
 
-const upsertContentSettingsSchema = v.object({
+export const upsertContentSettingsSchema = v.object({
+	id: v.optional(vUuidV7()),
 	targetAudience: v.string(),
 	brandVoice: v.string(),
 	contentPillars: v.string(),
 	uniquePerspective: v.string()
 });
 
-const createContentArtifactSchema = v.object({
+export const createContentArtifactSchema = v.object({
 	id: vUuidV7(),
 	ideaId: vUuidV7(),
 	title: v.optional(v.string()),
@@ -38,7 +39,7 @@ const createContentArtifactSchema = v.object({
 	plannedPublishDate: v.optional(v.number())
 });
 
-const updateContentArtifactSchema = v.object({
+export const updateContentArtifactSchema = v.object({
 	id: vUuidV7(),
 	title: v.optional(v.string()),
 	content: v.optional(v.string()),
@@ -107,7 +108,7 @@ export const mutators = defineMutators({
 			async ({
 				tx,
 				ctx,
-				args: { targetAudience, brandVoice, contentPillars, uniquePerspective }
+				args: { id, targetAudience, brandVoice, contentPillars, uniquePerspective }
 			}) => {
 				const userId = ctx.userID;
 				const existing = await tx.run(zql.contentSettings.where('userId', userId));
@@ -126,7 +127,7 @@ export const mutators = defineMutators({
 				} else {
 					const { v7: uuidv7 } = await import('uuid');
 					await tx.mutate.contentSettings.insert({
-						id: uuidv7() as UuidV7,
+						id: id ?? (uuidv7() as UuidV7),
 						userId,
 						targetAudience,
 						brandVoice,
@@ -148,6 +149,8 @@ export const mutators = defineMutators({
 				args: { id, ideaId, title, content, artifactType, platform, plannedPublishDate }
 			}) => {
 				const userId = ctx.userID;
+				const idea = await tx.run(zql.contentIdea.where('id', ideaId).one());
+				assertIsOwner(ctx, idea, ideaId);
 				const now = Date.now();
 
 				await tx.mutate.contentArtifact.insert({

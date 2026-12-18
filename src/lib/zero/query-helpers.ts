@@ -12,10 +12,10 @@ export function isQueryComplete(query: QueryWithDetails): boolean {
 }
 
 /**
- * Check if a query is still loading (hasn't received server response yet)
+ * Render cached rows while reconnecting. Only a completed empty result can mean 404.
  */
-export function isQueryLoading(query: QueryWithDetails): boolean {
-	return query.details.type === 'unknown';
+export function isQueryLoading(query: QueryWithDetails & { data: readonly unknown[] }): boolean {
+	return query.details.type === 'unknown' && query.data.length === 0;
 }
 
 /**

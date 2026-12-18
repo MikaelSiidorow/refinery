@@ -33,3 +33,4 @@ docs/*
 
 # Smoke test failure screenshot (scripts/smoke.ts)
 smoke-failure.png
+/pilot/.hirsi*

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { generateId } from '#lib/utils.js';
 	import { get_z } from '#lib/z.svelte.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -55,6 +56,7 @@
 		onSave: async (values) => {
 			const write = z.mutate(
 				mutators.contentSettings.upsert({
+					id: settings?.id ?? generateId(),
 					targetAudience: values.targetAudience,
 					brandVoice: values.brandVoice,
 					contentPillars: values.contentPillars,

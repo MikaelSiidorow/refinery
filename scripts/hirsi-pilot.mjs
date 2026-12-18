@@ -1,19 +1,13 @@
-// Run after pnpm zero:generate with Node 26 and an installed Hirsi checkout:
-// node scripts/hirsi-pilot.mjs /path/to/hirsi
-// Tested with d52261e825a35153990cadb540a2d7a173c8afc5. Keep private sources
-// out of production builds until the browser and server pilot passes.
+// Run after pilot/prepare.sh and pnpm zero:generate. See pilot/README.md.
 import assert from 'node:assert/strict';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { nodeClient } from '../pilot/.hirsi/dist/src/node.js';
+import { memoryDir } from '../pilot/.hirsi/dist/src/store/memory-level.js';
+import { opfsLevel } from '../pilot/.hirsi/dist/src/store/opfs/files.js';
 import { isQuery } from '@rocicorp/zero';
 import { asQueryInternals } from '@rocicorp/zero/bindings';
 import { runnerImport } from 'vite';
 import { schema } from '../src/lib/zero/zero-schema.gen.ts';
 
-if (!process.argv[2]) throw new Error('Pass the path to an installed Hirsi checkout');
-const src = pathToFileURL(resolve(process.argv[2], 'packages/client/src') + '/');
-const { nodeClient } = await import(new URL('node.ts', src));
-const { memoryDir } = await import(new URL('store/memory-level.ts', src));
 const {
 	module: { queries }
 } = await runnerImport('./src/lib/zero/queries.ts', { configFile: false });
@@ -53,7 +47,12 @@ function read(client, { query, args }) {
 	});
 }
 
-const { opfsLevel } = await import(new URL('store/opfs/files.ts', src));
+const {
+	module: { optimistic }
+} = await runnerImport('./pilot/mutators.ts', { configFile: false });
+const operations = Object.values(optimistic({ userID })).flatMap((group) => Object.values(group));
+const handlers = Object.fromEntries(operations.map((op) => [op.mutationName, op.optimistic]));
+assert.equal(operations.length, 6);
 const dir = memoryDir();
 const levels = opfsLevel(async () => dir);
 function open() {
@@ -74,19 +73,18 @@ function open() {
 					const key = { userId: owner, id: owner === userID ? id : other };
 					tx.mutate.contentIdea.insert({ ...idea, ...key });
 					tx.mutate.contentArtifact.insert({ ...artifact, ...key });
-					tx.mutate.contentSettings.insert({
-						...key,
-						...stamp,
-						targetAudience: '',
-						brandVoice: '',
-						contentPillars: '',
-						uniquePerspective: ''
-					});
+					if (owner === other)
+						tx.mutate.contentSettings.insert({
+							...key,
+							...stamp,
+							targetAudience: '',
+							brandVoice: '',
+							contentPillars: '',
+							uniquePerspective: ''
+						});
 				}
 			},
-			'contentIdea.update'({ tx, args }) {
-				tx.mutate.contentIdea.update({ ...args, updatedAt: tx.now });
-			}
+			...handlers
 		}
 	});
 }
@@ -95,6 +93,18 @@ const host = open();
 try {
 	await host.client.loaded;
 	await host.client.mutate({ name: 'seed', args: {} }).saved;
+	const fields = {
+		targetAudience: 'initial',
+		brandVoice: '',
+		contentPillars: '',
+		uniquePerspective: ''
+	};
+	await host.client.mutate({ name: 'contentSettings.upsert', args: { id, ...fields } }).saved;
+	await host.client.mutate({
+		name: 'contentSettings.upsert',
+		args: { id: other, ...fields, targetAudience: 'updated' }
+	}).saved;
+	assert.equal(read(host.client, queries.userSettings())[0].targetAudience, 'updated');
 	const cases = [
 		queries.allIdeas(),
 		queries.inboxIdeas(),

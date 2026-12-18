@@ -28,6 +28,7 @@ FROM source AS app-builder
 # Build metadata (passed from CI)
 ARG GITHUB_SHA=unknown
 ARG GITHUB_REF_NAME=unknown
+ARG REFINERY_SYNC=zero
 
 # Generate Zero schema from Drizzle schema
 RUN pnpm zero:generate

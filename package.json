@@ -36,10 +36,12 @@
 		"screenshots": "node scripts/take-screenshots.ts"
 	},
 	"devDependencies": {
+		"@badrap/valita": "0.5.5",
 		"@internationalized/date": "^3.12.4",
 		"@lucide/svelte": "^1.92.0",
 		"@node-rs/argon2": "^2.2.2",
 		"@oslojs/encoding": "^1.1.0",
+		"@rocicorp/logger": "6.1.0",
 		"@rocicorp/zero": "^1.13.0",
 		"@rsvelte/cli": "0.7.6",
 		"@sveltejs/adapter-node": "^6.0.7",
@@ -50,6 +52,7 @@
 		"@types/pg": "^8.23.1",
 		"bits-ui": "^2.24.1",
 		"clsx": "^2.1.1",
+		"compare-utf8": "0.2.3",
 		"drizzle-kit": "1.0.0-rc.6",
 		"drizzle-zero": "1.0.0-beta.1",
 		"formsnap": "^2.1.0",

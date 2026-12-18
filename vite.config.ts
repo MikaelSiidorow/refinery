@@ -6,6 +6,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import lucidePreprocess from 'vite-plugin-lucide-preprocess';
 import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 
 const packageJson = JSON.parse(
@@ -50,7 +51,21 @@ function getBuildMetadata() {
 const meta = getBuildMetadata();
 const appVersion = packageJson.version;
 
+const sync = process.env.REFINERY_SYNC ?? 'zero';
+if (sync !== 'zero' && sync !== 'hirsi') throw new Error('Expected REFINERY_SYNC=zero or hirsi');
+
 export default defineConfig({
+	resolve: {
+		alias:
+			sync === 'hirsi'
+				? {
+						'#lib/sync-client.js': fileURLToPath(
+							new URL('./pilot/client.svelte.ts', import.meta.url)
+						)
+					}
+				: {}
+	},
+	worker: { format: 'es' },
 	plugins: [
 		lucidePreprocess(),
 		tailwindcss(),

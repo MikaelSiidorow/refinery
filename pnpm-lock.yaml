@@ -269,6 +269,9 @@ importers:
         specifier: ^1.6.0
         version: 1.6.0
     devDependencies:
+      '@badrap/valita':
+        specifier: 0.5.5
+        version: 0.5.5
       '@internationalized/date':
         specifier: ^3.12.4
         version: 3.12.4
@@ -281,6 +284,9 @@ importers:
       '@oslojs/encoding':
         specifier: ^1.1.0
         version: 1.1.0
+      '@rocicorp/logger':
+        specifier: 6.1.0
+        version: 6.1.0
       '@rocicorp/zero':
         specifier: ^1.13.0
         version: 1.13.0(@opentelemetry/core@3.1.2(@opentelemetry/api@1.10.0))(supports-color@7.2.0)(svelte@5.61.1)
@@ -311,6 +317,9 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
+      compare-utf8:
+        specifier: 0.2.3
+        version: 0.2.3
       drizzle-kit:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(arktype@2.2.10)(pg@8.23.1)(postgres@4.3.0)(typebox@1.4.9)(valibot@1.6.0)(zod@4.6.7))
@@ -2070,6 +2079,9 @@ packages:
   '@rocicorp/lock@2.0.2':
     resolution: {integrity: sha512-pUwaB5m7Qh3/jrhMSk+HiC7p/uAxku3Gu5NgYNkI5wBhCeJU6VI5rq0xHKIyrPsUhbONEmXuSF45trxy2r9dWg==}
     engines: {node: '>=22.0.0'}
+
+  '@rocicorp/logger@6.1.0':
+    resolution: {integrity: sha512-4jOOwem9veRxl7uH15PsmT48PRd3OzM7n3umkO8WCMt8M929MJml4kfeqAcga8feZAfUb/+DRjsvl4ySgPWqYQ==}
 
   '@rocicorp/logger@6.2.0':
     resolution: {integrity: sha512-nMdcZdEsqUmfS21txzB09Cs7wQGt+zZhK8umETrU60llITfEpZVGXJTzY5ilS6mXV/ZygKXh9fwsCfg4FF14Sg==}
@@ -6158,6 +6170,8 @@ snapshots:
   '@protobufjs/utf8@1.1.2': {}
 
   '@rocicorp/lock@2.0.2': {}
+
+  '@rocicorp/logger@6.1.0': {}
 
   '@rocicorp/logger@6.2.0': {}
 

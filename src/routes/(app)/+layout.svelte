@@ -1,11 +1,9 @@
 <script lang="ts">
 	import type { WithChildren } from 'bits-ui';
-	import { untrack } from 'svelte';
-	import { Z } from 'zero-svelte';
+	import { onDestroy, untrack } from 'svelte';
+	import { createSync } from '#lib/sync-client.js';
 	import { trace, SpanStatusCode } from '@opentelemetry/api';
 	import { PUBLIC_SERVER, PUBLIC_QUERY_URL } from '$app/env/public';
-	import { mutators } from '#lib/zero/mutators.js';
-	import { schema, type Schema } from '#lib/zero/schema.js';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import AppSidebar from '#lib/components/layout/app-sidebar.svelte';
@@ -18,37 +16,35 @@
 	import { set_z } from '#lib/z.svelte.js';
 	import { queries } from '#lib/zero/queries.js';
 
-	const tracer = trace.getTracer('refinery-zero-client');
+	const tracer = trace.getTracer('refinery-sync-client');
 
 	let { data, children }: WithChildren<{ data: LayoutData }> = $props();
 	const initialUserId = untrack(() => data.user.id);
 
 	let syncBlocked = $state(false);
 	const z = set_z(
-		new Z<Schema>({
+		createSync({
 			userID: initialUserId,
 			server: PUBLIC_SERVER!,
-			queryURL: PUBLIC_QUERY_URL!,
-			schema,
-			mutators,
-			context: {
-				userID: initialUserId
-			},
-			onUpdateNeeded: (reason) => reportSyncError('update_needed', reason.type),
-			onClientStateNotFound: () => reportSyncError('client_state_not_found')
+			queryURL: PUBLIC_QUERY_URL,
+			report: reportSyncError
 		})
 	);
 
 	// Other tabs and accounts may still have unsent edits. Keep the editor mounted
 	// so even a draft inside the autosave debounce is available to copy.
 	function reportSyncError(errorType: string, reason?: string) {
+		if (errorType === 'connected') {
+			syncBlocked = false;
+			return;
+		}
 		if (syncBlocked) return;
 		syncBlocked = true;
-		console.warn('[Zero] Sync interrupted', errorType, reason);
-		tracer.startActiveSpan('zero.sync_error', (span) => {
-			span.setAttribute('zero.error_type', errorType);
+		console.warn('[Sync] Sync interrupted', errorType, reason);
+		tracer.startActiveSpan('sync.error', (span) => {
+			span.setAttribute('sync.error_type', errorType);
 			span.setAttribute('user.id', initialUserId);
-			if (reason) span.setAttribute('zero.error_reason', reason);
+			if (reason) span.setAttribute('sync.error_reason', reason);
 			span.setStatus({ code: SpanStatusCode.ERROR, message: errorType });
 			span.end();
 		});
@@ -61,16 +57,9 @@
 		z.preload(queries.allArtifacts())
 	];
 
-	// Monitor Zero connection state for sync errors
-	$effect(() => {
-		const state = z.connectionState;
-		if (state.name === 'error') {
-			reportSyncError('connection_error', state.reason);
-		} else if (state.name === 'disconnected' && state.reason?.includes('unexpected base cookie')) {
-			reportSyncError('unexpected_base_cookie', state.reason);
-		} else if (state.name === 'connected') {
-			syncBlocked = false;
-		}
+	onDestroy(() => {
+		for (const preload of preloads) preload.cleanup();
+		void z.close();
 	});
 
 	let commandPaletteOpen = $state(false);

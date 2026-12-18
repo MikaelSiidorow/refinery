@@ -3,9 +3,10 @@
 // session, creates an idea through the UI, and checks that the Zero mutation
 // reached Postgres and that reconnects and sync errors preserve edits.
 import assert from 'node:assert/strict';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { chromium } from 'playwright';
 import pg from 'pg';
+import { seedUser } from './smoke-user.ts';
 
 const appURL = process.env.SMOKE_APP_URL ?? 'http://localhost:3000';
 const databaseURL = process.env.DATABASE_URL;
@@ -14,25 +15,7 @@ if (!databaseURL) throw new Error('DATABASE_URL is required');
 const client = new pg.Client({ connectionString: databaseURL });
 await client.connect();
 
-async function seedUser() {
-	const userId = randomUUID();
-	const token = randomBytes(32).toString('base64url');
-	const now = new Date();
-	await client.query(
-		`INSERT INTO "user" (id, github_id, username, access_status, access_requested_at, is_super_admin, created_at, updated_at)
-	 VALUES ($1, $2, 'smoke-test', 'approved', $3, false, $3, $3)`,
-		[userId, Math.floor(Math.random() * 1e9), now]
-	);
-	await client.query(`INSERT INTO session (id, user_id, expires_at) VALUES ($1, $2, $3)`, [
-		createHash('sha256').update(token).digest('hex'),
-		userId,
-		new Date(now.getTime() + 60 * 60 * 1000)
-	]);
-
-	return { userId, token };
-}
-
-const { userId, token } = await seedUser();
+const { userId, token } = await seedUser(client);
 const browser = await chromium.launch();
 const pageErrors: string[] = [];
 
@@ -129,7 +112,7 @@ try {
 	assert.equal(await title.inputValue(), draft);
 	console.log('Version error kept the editor and draft available');
 
-	const other = await seedUser();
+	const other = await seedUser(client);
 	page = await signedInPage(other.token);
 	await page.goto(ideaURL);
 	await page.getByRole('heading', { name: 'Idea Not Found' }).waitFor();

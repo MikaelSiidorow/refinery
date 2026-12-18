@@ -1,0 +1,5 @@
+# The smoke test forwards this port to the Hirsi syncer and cuts it for offline edits.
+services:
+  app:
+    environment:
+      PUBLIC_SERVER: http://127.0.0.1:14859
