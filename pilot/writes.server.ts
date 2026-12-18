@@ -99,14 +99,15 @@ function writes({ userID: userId }: { userID: UuidV7 }) {
 	});
 }
 
-// Bind the pilot to its own shard, independent of request parameters.
-const handlePush = drizzlePush(db, sql, { appID: 'refinerypilot' });
-
 export function push(
 	request: Request,
 	userID: UuidV7,
 	trace: <T>(name: string, args: unknown, apply: () => Promise<T>) => Promise<T>
 ) {
+	// The callback instance selects the existing shard independently of the request.
+	const appID = process.env.HIRSI_APP_ID;
+	if (!appID) throw new Error('HIRSI_APP_ID is required for sync callbacks');
+	const handlePush = drizzlePush(db, sql, { appID });
 	const mutate = writes({ userID });
 	return handlePush(request, userID, (tx, name, args) =>
 		trace(name, args, () => mutate(tx, name, args))
