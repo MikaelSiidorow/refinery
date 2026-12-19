@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { generateId } from '#lib/utils.js';
 	import { get_z } from '#lib/z.svelte.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -8,8 +9,6 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { CircleCheck, Link2, Unlink } from '@lucide/svelte';
-	import { queries } from '#lib/zero/queries.js';
-	import { mutators } from '#lib/zero/mutators.js';
 	import { toast } from 'svelte-sonner';
 	import { createAutosaveForm } from '#lib/autosave-form.svelte.js';
 	import {
@@ -24,7 +23,7 @@
 
 	const z = get_z();
 
-	const settingsQuery = z.q(queries.userSettings());
+	const settingsQuery = z.q(z.queries.userSettings());
 	const settings = $derived(settingsQuery.data[0]);
 
 	const form = createAutosaveForm({
@@ -54,7 +53,8 @@
 
 		onSave: async (values) => {
 			const write = z.mutate(
-				mutators.contentSettings.upsert({
+				z.mutators.contentSettings.upsert({
+					id: settings?.id ?? generateId(),
 					targetAudience: values.targetAudience,
 					brandVoice: values.brandVoice,
 					contentPillars: values.contentPillars,

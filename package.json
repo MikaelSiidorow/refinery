@@ -1,7 +1,7 @@
 {
 	"name": "refinery",
 	"private": true,
-	"version": "1.2.10",
+	"version": "1.3.0",
 	"devEngines": {
 		"runtime": {
 			"name": "node",
@@ -21,7 +21,7 @@
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && rsvelte typecheck",
-		"check:watch": "svelte-kit sync && node --watch-path=src --watch-path=scripts --watch-path=tsconfig.json --watch-path=vite.config.ts --watch-path=drizzle.config.ts --watch-path=drizzle-zero.config.ts node_modules/@rsvelte/cli/bin/rsvelte.js typecheck",
+		"check:watch": "svelte-kit sync && node --watch-path=src --watch-path=scripts --watch-path=tsconfig.json --watch-path=vite.config.ts --watch-path=drizzle.config.ts node_modules/@rsvelte/cli/bin/rsvelte.js typecheck",
 		"format": "rsvelte format",
 		"format:check": "rsvelte format --check",
 		"lint": "rsvelte lint --deny-warnings",
@@ -31,16 +31,15 @@
 		"db:migrate": "drizzle-kit migrate",
 		"db:migrate:run": "node scripts/run-migrations.js",
 		"db:studio": "drizzle-kit studio",
-		"zero:generate": "drizzle-zero generate --config drizzle-zero.config.ts --output src/lib/zero/zero-schema.gen.ts",
-		"zero:start": "zero-cache-dev",
 		"screenshots": "node scripts/take-screenshots.ts"
 	},
 	"devDependencies": {
+		"@badrap/valita": "0.5.5",
 		"@internationalized/date": "^3.12.4",
 		"@lucide/svelte": "^1.92.0",
 		"@node-rs/argon2": "^2.2.2",
 		"@oslojs/encoding": "^1.1.0",
-		"@rocicorp/zero": "^1.13.0",
+		"@rocicorp/logger": "6.1.0",
 		"@rsvelte/cli": "0.7.6",
 		"@sveltejs/adapter-node": "^6.0.7",
 		"@sveltejs/kit": "^3.5.3",
@@ -50,8 +49,8 @@
 		"@types/pg": "^8.23.1",
 		"bits-ui": "^2.24.1",
 		"clsx": "^2.1.1",
+		"compare-utf8": "0.2.3",
 		"drizzle-kit": "1.0.0-rc.6",
-		"drizzle-zero": "1.0.0-beta.1",
 		"formsnap": "^2.1.0",
 		"fuse.js": "^7.5.0",
 		"mode-watcher": "^1.1.0",
@@ -70,8 +69,7 @@
 		"vaul-svelte": "1.0.0-next.7",
 		"vite": "^8.4.4",
 		"vite-plugin-devtools-json": "^1.1.2",
-		"vite-plugin-lucide-preprocess": "^2.0.0",
-		"zero-svelte": "~2.0.1"
+		"vite-plugin-lucide-preprocess": "^2.0.0"
 	},
 	"dependencies": {
 		"@atproto/api": "^0.34.1",

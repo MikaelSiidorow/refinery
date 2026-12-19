@@ -16,57 +16,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      issues: write
       pull-requests: read
     steps:
-      - name: Validate package version and startup migration policy
+      - name: Validate package and client versions
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         with:
           script: |
             const pr = context.payload.pull_request;
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            const files = await github.paginate(
-              github.rest.pulls.listFiles,
-              {
-                owner,
-                repo,
-                pull_number: pr.number,
-                per_page: 100,
-              },
-              (response) => response.data
-            );
-            const changedFiles = files.map((file) => file.filename);
-
-            const commentMarker = '<!-- release-discipline-comment -->';
-            const migrationPattern = /^drizzle\/[^/]+\/migration\.sql$/;
-            const appPatterns = [
-              /^src\//,
-              /^drizzle\//,
-              /^drizzle\.config\.ts$/,
-              /^drizzle-zero\.config\.ts$/,
-              /^package\.json$/,
-              /^pnpm-lock\.yaml$/,
-              /^pnpm-workspace\.yaml$/,
-              /^components\.json$/,
-              /^Dockerfile\.app$/,
-              /^scripts\/run-migrations\.js$/
-            ];
-            const migratePatterns = [
-              /^drizzle\//,
-              /^package\.json$/,
-              /^pnpm-lock\.yaml$/,
-              /^pnpm-workspace\.yaml$/,
-              /^Dockerfile\.app$/,
-              /^scripts\/run-migrations\.js$/
-            ];
-            const zeroPatterns = [
-              /^Dockerfile\.zero$/
-            ];
-            const changedMigrationFiles = changedFiles.filter((filename) => migrationPattern.test(filename));
-            const needsMigration = changedMigrationFiles.length > 0;
-            const canWriteComment = pr.head.repo.full_name === pr.base.repo.full_name;
-
             function parseSemver(version) {
               const match = /^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/.exec(version);
               if (!match) {
@@ -88,10 +44,6 @@ jobs:
               return 0;
             }
 
-            function matchesAny(filename, patterns) {
-              return patterns.some((pattern) => pattern.test(filename));
-            }
-
             function extractMinSupportedVersion(source) {
               const match = source.match(/export const minSupportedVersion = ['"]([^'"]+)['"]/);
 
@@ -100,58 +52,6 @@ jobs:
               }
 
               return match[1];
-            }
-
-            function formatList(items) {
-              return items.length > 0 ? items.map((item) => `\`${item}\``).join(', ') : 'none';
-            }
-
-            function buildMermaidPlan({
-              promoteApp,
-              promoteMigrate,
-              promoteZero,
-              appChanged,
-              zeroChanged,
-              needsMigration,
-            }) {
-              const promotionTargets = [
-                promoteApp ? 'app' : null,
-                promoteMigrate ? 'migrate' : null,
-                promoteZero ? 'zero' : null,
-              ].filter(Boolean);
-
-              const lines = [
-                '```mermaid',
-                'flowchart LR',
-                '  build["Build merged images"]',
-                `  promote["Promote ${promotionTargets.length > 0 ? promotionTargets.join(', ') : 'no runtime'} to :production"]`,
-                '  build --> promote',
-              ];
-
-              let lastNode = 'promote';
-
-              if (appChanged) {
-                lines.push(
-                  `  app["Restart refinery-app${needsMigration ? '<br/>startup migration check' : ''}"]`
-                );
-                lines.push(`  ${lastNode} --> app`);
-                lastNode = 'app';
-              }
-
-              if (zeroChanged) {
-                lines.push('  zero["Restart refinery-zero"]');
-                lines.push(`  ${lastNode} --> zero`);
-                lastNode = 'zero';
-              }
-
-              if (!appChanged && !zeroChanged) {
-                lines.push('  noop["No deployment restart"]');
-                lines.push(`  ${lastNode} --> noop`);
-              }
-
-              lines.push('```');
-
-              return lines.join('\n');
             }
 
             async function fetchText(repoInfo, path, ref) {
@@ -187,181 +87,18 @@ jobs:
             );
 
             const failures = [];
-            const versionChanged = changedFiles.includes('package.json');
             const baseVersion = basePackageJson.version;
             const headVersion = headPackageJson.version;
             const baseMinimum = extractMinSupportedVersion(baseVersionPolicy);
             const headMinimum = extractMinSupportedVersion(headVersionPolicy);
-            const appChanged = changedFiles.some((filename) => matchesAny(filename, appPatterns));
-            const migrateChanged = changedFiles.some((filename) => matchesAny(filename, migratePatterns));
-            const zeroChanged = changedFiles.some((filename) => matchesAny(filename, zeroPatterns));
-            const deployments = [
-              appChanged ? 'refinery-app' : null,
-              zeroChanged ? 'refinery-zero' : null,
-            ].filter(Boolean);
-            const promoteApp = appChanged;
-            const promoteMigrate = migrateChanged;
-            const promoteZero = zeroChanged;
-
-            if (!versionChanged) {
-              failures.push('Every PR must update package.json and bump the app version.');
-            } else if (compareSemver(headVersion, baseVersion) <= 0) {
-              failures.push(
-                `package.json version must increase. Base is ${baseVersion}, PR is ${headVersion}.`
-              );
+            if (compareSemver(headVersion, baseVersion) <= 0) {
+              failures.push(`package.json version must increase. Base is ${baseVersion}, PR is ${headVersion}.`);
             }
-
-            // zero-cache must be at least as new as the clients talking to it. Check the
-            // client the lockfile resolves to against both the image already on main (so a
-            // zero-cache upgrade merges and deploys first) and the image this PR deploys.
-            const headLockfile = await fetchText(pr.head.repo, 'pnpm-lock.yaml', pr.head.sha);
-            const zeroClientMatch =
-              /^ {6}'@rocicorp\/zero':\n {8}specifier: .*\n {8}version: (\d+\.\d+\.\d+)/m.exec(
-                headLockfile
-              );
-            const zeroImages = [
-              ['main', await fetchText(pr.base.repo, 'Dockerfile.zero', pr.base.sha)],
-              ['this PR', await fetchText(pr.head.repo, 'Dockerfile.zero', pr.head.sha)],
-            ].map(([label, dockerfile]) => [label, /^FROM rocicorp\/zero:(\S+?)@/m.exec(dockerfile)?.[1]]);
-            if (!zeroClientMatch || zeroImages.some(([, version]) => !version)) {
-              failures.push('Could not read the zero-cache image tag or the resolved @rocicorp/zero version.');
-            } else {
-              const zeroClientVersion = zeroClientMatch[1];
-              for (const [label, zeroImageVersion] of zeroImages) {
-                if (compareSemver(zeroClientVersion, zeroImageVersion) > 0) {
-                  failures.push(
-                    `@rocicorp/zero ${zeroClientVersion} is newer than the zero-cache image in ${label} (${zeroImageVersion}). Merge and deploy the Dockerfile.zero upgrade first.`
-                  );
-                }
-              }
-            }
-
             if (compareSemver(headMinimum, headVersion) > 0) {
               failures.push(
                 `minSupportedVersion (${headMinimum}) cannot be greater than package.json version (${headVersion}).`
               );
             }
 
-            const startupMigrationMode = needsMigration
-              ? '`refinery-app` startup under a shared DB advisory lock'
-              : 'not used';
-            const cleanupMode = 'delayed/manual follow-up outside the normal deploy path';
-
-            const commentBody = [
-              commentMarker,
-              '## Release Discipline',
-              failures.length === 0
-                ? '✅ Version policy checks passed.'
-                : '❌ Action required before merge.',
-              '',
-              '**Versioning**',
-              `- Package version: \`${baseVersion} -> ${headVersion}\``,
-              `- minSupportedVersion: \`${baseMinimum} -> ${headMinimum}\``,
-              `- Release tag on main: \`${headVersion}\``,
-              '',
-              '**Schema**',
-              `- Migration files: ${formatList(changedMigrationFiles)}`,
-              `- Startup migration path: ${startupMigrationMode}`,
-              `- Cleanup path: ${cleanupMode}`,
-              '',
-              '**Deploy Plan**',
-              `- Promote tags: ${formatList([
-                promoteApp ? 'app' : null,
-                promoteMigrate ? 'migrate' : null,
-                promoteZero ? 'zero' : null,
-              ].filter(Boolean))}`,
-              `- Restart deployments: ${formatList(deployments)}`,
-              '',
-              buildMermaidPlan({
-                promoteApp,
-                promoteMigrate,
-                promoteZero,
-                appChanged,
-                zeroChanged,
-                needsMigration,
-              }),
-              '',
-              '**Notes**',
-              `- ${needsMigration ? 'Startup migrations must stay forward-compatible with both old and new app code.' : 'No startup migration will run for this PR.'}`,
-              '- Destructive contract cleanup is a separate delayed operation. Raise `minSupportedVersion` before running it if older clients would break.',
-              '',
-              '**Blocking issues**',
-              ...(failures.length > 0 ? failures.map((failure) => `- ${failure}`) : ['- none']),
-            ].join('\n');
-
-            let commentStatus = 'skipped on fork PR';
-
-            if (canWriteComment) {
-              try {
-                const existingComments = await github.paginate(
-                  github.rest.issues.listComments,
-                  {
-                    owner,
-                    repo,
-                    issue_number: pr.number,
-                    per_page: 100,
-                  },
-                  (response) => response.data
-                );
-
-                const existingComment = existingComments.find(
-                  (comment) => comment.body?.includes(commentMarker)
-                );
-
-                if (existingComment) {
-                  await github.rest.issues.updateComment({
-                    owner,
-                    repo,
-                    comment_id: existingComment.id,
-                    body: commentBody,
-                  });
-                  commentStatus = 'updated sticky PR comment';
-                } else {
-                  await github.rest.issues.createComment({
-                    owner,
-                    repo,
-                    issue_number: pr.number,
-                    body: commentBody,
-                  });
-                  commentStatus = 'created sticky PR comment';
-                }
-              } catch (error) {
-                commentStatus = 'comment unavailable; using job summary only';
-                core.warning(`Could not write PR comment: ${error.message}`);
-              }
-            }
-
-            await core.summary
-              .addHeading('Release Discipline Check')
-              .addRaw(`Package version: ${baseVersion} -> ${headVersion}\n\n`)
-              .addRaw(`minSupportedVersion: ${baseMinimum} -> ${headMinimum}\n\n`)
-              .addRaw(`Migration files: ${changedMigrationFiles.length > 0 ? changedMigrationFiles.join(', ') : 'none'}\n\n`)
-              .addRaw(`Deployments: ${deployments.length > 0 ? deployments.join(', ') : 'none'}\n\n`)
-              .addRaw(`Startup migration path: ${startupMigrationMode}\n\n`)
-              .addRaw(`PR comment: ${commentStatus}\n\n`)
-              .addRaw(
-                failures.length === 0
-                  ? 'All release-discipline checks passed.\n'
-                  : failures.map((failure) => `- ${failure}`).join('\n')
-              )
-              .write();
-
-            const logSummary = [
-              `package=${baseVersion}->${headVersion}`,
-              `minSupported=${baseMinimum}->${headMinimum}`,
-              `startupMigration=${needsMigration ? 'enabled' : 'disabled'}`,
-              `deployments=${deployments.length > 0 ? deployments.join(',') : 'none'}`,
-              `prComment=${commentStatus}`,
-            ].join(' | ');
-
-            core.notice(`Release Discipline summary: ${logSummary}`);
-
-            if (commentStatus !== 'created sticky PR comment' && commentStatus !== 'updated sticky PR comment') {
-              core.notice(
-                `Release Discipline comment fallback active: ${commentStatus}. See the job summary for the full report.`
-              );
-            }
-
-            if (failures.length > 0) {
-              core.setFailed(failures.join('\n'));
-            }
+            core.notice(`Version ${baseVersion} -> ${headVersion}, minimum ${baseMinimum} -> ${headMinimum}`);
+            if (failures.length) core.setFailed(failures.join('\n'));

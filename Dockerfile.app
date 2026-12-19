@@ -11,8 +11,7 @@ WORKDIR /app
 FROM base AS deps
 
 # Copy dependency files
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
-COPY patches ./patches
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN npm install --global "pnpm@$(node -p 'require("./package.json").devEngines.packageManager.version')"
 
 # Install dependencies
@@ -29,8 +28,8 @@ FROM source AS app-builder
 ARG GITHUB_SHA=unknown
 ARG GITHUB_REF_NAME=unknown
 
-# Generate Zero schema from Drizzle schema
-RUN pnpm zero:generate
+# Generate the wire schema from the Drizzle tables in this build.
+RUN node scripts/hirsi/generate.mjs
 
 # Build application with metadata
 ENV GITHUB_SHA=${GITHUB_SHA}

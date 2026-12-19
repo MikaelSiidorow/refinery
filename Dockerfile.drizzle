@@ -7,8 +7,7 @@ ENV PNPM_HOME="/pnpm"
 WORKDIR /app
 
 # Copy dependency files
-COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
-COPY --chown=node:node patches ./patches
+COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN npm install --global "pnpm@$(node -p 'require("./package.json").devEngines.packageManager.version')"
 
 # Install as the runtime user instead of copying the dependency tree into a chown layer.

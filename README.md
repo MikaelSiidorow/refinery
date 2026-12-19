@@ -1,35 +1,33 @@
 # Refinery
 
-Refinery is a local-first content bank built with SvelteKit, Postgres, Drizzle, and Zero.
+Refinery is a local-first content bank built with SvelteKit, PostgreSQL, Drizzle and Hirsi.
 
 ## Development
 
+Use Node 26 and pnpm as pinned in `package.json`. Building the app requires
+read access to the private Hirsi workspace. Follow the [setup and test guide](tests/integration/README.md)
+to prepare the pinned sources. Keep them out of public commits, caches and releases.
+
 ```sh
-pnpm install
-pnpm zero:generate
+pnpm install --frozen-lockfile
+bash scripts/hirsi/prepare.sh "$HIRSI"
+pnpm check
+pnpm lint
 pnpm dev
 ```
 
-Useful scripts:
+For local development, set `PUBLIC_SERVER` to the syncer URL and configure
+its private callback instance as described in [deployment](docs/DEPLOY.md).
+Public checkouts can run `bash tests/integration/verify.sh --database-only` without Hirsi.
 
-- `pnpm check`
-- `pnpm lint`
-- `pnpm format:check`
-- `pnpm db:generate`
-- `pnpm db:migrate:run`
-- `pnpm zero:generate`
+## Release discipline
 
-## Release Discipline
-
-Every pull request must bump the root `package.json` version. CI rejects PRs that do not move the version forward.
-
-The version in `package.json` is the human release version. Production container images published from `main` use three tag styles:
-
-- `sha-<commit>` for the exact merged artifact
-- `<package.json version>` for the release alias
-- `production` for the mutable deployment target
-
-Deployments follow `:production`. Traceability follows `sha-*`. Human release notes and compatibility decisions follow the package version.
+Every PR must increase the root package version. Public CI checks the public
+source, builds migration and Drizzle Studio images, and tests PostgreSQL
+recovery. The manual Refinery workflow checks the complete app against
+released Hirsi services and publishes the app only on explicit request.
+Merging this repository does not change the live app. See the
+[maintenance plan](docs/MIGRATION.md) for the switch and rollback.
 
 ## Client Compatibility Policy
 
@@ -44,7 +42,7 @@ Client behavior is intentionally split:
 - If a newer version exists but the current client is still supported, the app shows a soft refresh prompt.
 - If the current client is below `minSupportedVersion`, the app blocks interaction and requires a refresh.
 
-Zero still keeps its own low-level `onUpdateNeeded` reload path as the safety net if a client reaches an incompatible sync state.
+A Hirsi update or recovery request displays a warning and keeps the editor mounted.
 
 ## Schema Changes
 
@@ -58,7 +56,7 @@ Typical flow:
 
 1. Bump `package.json` version.
 2. Update schema and generate migration files.
-3. Regenerate Zero schema if needed.
+3. Regenerate the Hirsi schema with `bash scripts/hirsi/prepare.sh "$HIRSI"` and review the publication.
 4. Make sure the migration is safe to run before old Pods have fully drained.
 5. If a later cleanup will invalidate older clients, stage that cleanup separately and raise `minSupportedVersion` first.
 

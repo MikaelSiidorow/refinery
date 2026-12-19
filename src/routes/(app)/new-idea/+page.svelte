@@ -10,8 +10,6 @@
 	import type { UuidV7 } from '#lib/utils.js';
 	import { formatRelativeTime } from '#lib/utils/date.js';
 	import * as v from 'valibot';
-	import { queries } from '#lib/zero/queries.js';
-	import { mutators } from '#lib/zero/mutators.js';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -22,10 +20,10 @@
 	const z = get_z();
 
 	// Query all ideas for duplicate detection
-	const allIdeasQuery = z.q(queries.allIdeas());
+	const allIdeasQuery = z.q(z.queries.allIdeas());
 
 	// Query inbox ideas for display (sorted by newest first)
-	const inboxIdeasQuery = z.q(queries.inboxIdeas());
+	const inboxIdeasQuery = z.q(z.queries.inboxIdeas());
 
 	let inputValue = $state('');
 	let queuedIdeas = $state<Array<{ id: UuidV7; text: string; isDuplicate: boolean }>>([]);
@@ -90,7 +88,7 @@
 			const id = generateId();
 
 			// Create immediately without queue
-			const write = z.mutate(mutators.contentIdea.create({ id, oneLiner: trimmed }));
+			const write = z.mutate(z.mutators.contentIdea.create({ id, oneLiner: trimmed }));
 
 			await write.client;
 			setLastCreatedIdea(id);
@@ -196,7 +194,7 @@
 		try {
 			for (const idea of queuedIdeas) {
 				const write = z.mutate(
-					mutators.contentIdea.create({
+					z.mutators.contentIdea.create({
 						id: idea.id,
 						oneLiner: idea.text
 					})
@@ -228,7 +226,7 @@
 			saveStatus[id] = 'saving';
 
 			const write = z.mutate(
-				mutators.contentIdea.update({ id: id as UuidV7, oneLiner: editValue.trim() })
+				z.mutators.contentIdea.update({ id: id as UuidV7, oneLiner: editValue.trim() })
 			);
 
 			await write.client;

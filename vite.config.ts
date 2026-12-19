@@ -51,6 +51,8 @@ const meta = getBuildMetadata();
 const appVersion = packageJson.version;
 
 export default defineConfig({
+	resolve: { tsconfigPaths: true },
+	worker: { format: 'es' },
 	plugins: [
 		lucidePreprocess(),
 		tailwindcss(),
@@ -72,6 +74,29 @@ export default defineConfig({
 			experimental: { remoteFunctions: true },
 			tracing: { server: true }
 		}),
+		{
+			name: 'check-hirsi-build',
+			generateBundle(_, bundle) {
+				const browser = this.environment.name === 'client';
+				if (!browser && this.environment.name !== 'ssr') return;
+				const ids = Object.values(bundle).flatMap((chunk) =>
+					chunk.type === 'chunk' ? chunk.moduleIds : []
+				);
+				const blocked = ids.find(
+					(id) =>
+						/node_modules\/(?:@rocicorp\/zero|zero-svelte|drizzle-zero)\//.test(id) ||
+						/\.hirsi\/packages\/kit\//.test(id) ||
+						(browser &&
+							/node_modules\/drizzle-orm\/|src\/lib\/server\/db\/|\.hirsi\/(?:packages\/server\/|dist\/src\/server\.js)/.test(
+								id
+							))
+				);
+				if (blocked) this.error('Unexpected dependency in Hirsi build: ' + blocked);
+				const entry = browser ? '/src/lib/sync/client.svelte.ts' : '/src/lib/sync/writes.server.ts';
+				if (!ids.some((id) => id.endsWith(entry))) this.error('Missing Hirsi module: ' + entry);
+				console.log(browser ? 'Hirsi browser bundle verified' : 'Hirsi server bundle verified');
+			}
+		},
 		devtoolsJson()
 	],
 	define: {

@@ -11,6 +11,9 @@ export function createAutosaveForm<T extends Record<string, unknown>, S = unknow
 	let lastKey = $state<string | undefined>(undefined);
 	let saveStatus = $state<'idle' | 'saving' | 'saved'>('idle');
 	let isSaving = $state(false);
+	// A server rejection or another tab changing the source must not resubmit
+	// an unchanged draft. Only a new edit or an explicit save can retry it.
+	let lastAttempt: string | undefined;
 	let debounceTimeout: ReturnType<typeof setTimeout> | null = null;
 	let savedIndicatorTimeout: ReturnType<typeof setTimeout> | null = null;
 
@@ -25,6 +28,7 @@ export function createAutosaveForm<T extends Record<string, unknown>, S = unknow
 			for (const key in initialized) {
 				values[key] = initialized[key];
 			}
+			lastAttempt = JSON.stringify(initialized);
 			lastKey = currentKey;
 		}
 	});
@@ -45,9 +49,8 @@ export function createAutosaveForm<T extends Record<string, unknown>, S = unknow
 			return val !== norm;
 		});
 
-		if (!hasChanges) return;
-
 		if (debounceTimeout) clearTimeout(debounceTimeout);
+		if (!hasChanges || JSON.stringify(values) === lastAttempt) return;
 
 		debounceTimeout = setTimeout(() => {
 			void save();
@@ -55,6 +58,8 @@ export function createAutosaveForm<T extends Record<string, unknown>, S = unknow
 	});
 
 	async function save() {
+		if (debounceTimeout) clearTimeout(debounceTimeout);
+		lastAttempt = JSON.stringify(values);
 		isSaving = true;
 		saveStatus = 'saving';
 
