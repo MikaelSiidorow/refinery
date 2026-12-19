@@ -5,7 +5,7 @@ Refinery is a local-first content bank built with SvelteKit, PostgreSQL, Drizzle
 ## Development
 
 Use Node 26 and pnpm as pinned in `package.json`. Building the app requires
-the private Hirsi SDK or a Hirsi checkout. Follow the [setup and test guide](pilot/README.md)
+read access to the private Hirsi workspace. Follow the [setup and test guide](pilot/README.md)
 to prepare the pinned sources. Keep them out of public commits, caches and releases.
 
 ```sh

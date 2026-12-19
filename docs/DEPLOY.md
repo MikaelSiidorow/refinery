@@ -11,12 +11,14 @@ the maintenance window.
 
 1. In Hirsi, use **Release standalone Hirsi** on main to publish the
    revision in [hirsi-revision](../pilot/hirsi-revision) if absent. Reuse
-   the same private `hirsi/manager`, `hirsi/syncer` and `hirsi/sdk` packages
-   across apps. Record the runtime digests. Keep the SDK off the cluster.
+   the private GHCR images `ghcr.io/mikaelsiidorow/hirsi-replicator` and
+   `ghcr.io/mikaelsiidorow/hirsi-syncer` across apps. Record their digests.
 2. Restrict Refinery's `app-release` environment to main with reviewer
    approval. Set environment variable `HIRSI_PACKAGES_USER` and secret
    `HIRSI_PACKAGES_READ` for a dedicated account with read-only access to
-   the three packages. Keep this access out of pull requests. Confirm the
+   both images. Set a separate environment secret `HIRSI_SOURCE_READ` to a
+   fine-grained token limited to Hirsi repository contents (read only).
+   Keep these credentials out of pull requests. Confirm the
    existing `refinery/app` package is private and grants Refinery Actions
    write access. The workflow refuses a public package or reused tag.
 3. Run **Verify and release Refinery** on main. It verifies without pushing
@@ -43,16 +45,16 @@ Check the migration journal and restore a backup before the switch.
   `HIRSI_APP_ID=refinery`. Restrict access to the syncer. Both
   `/api/zero/get-queries` and `/api/zero/mutate` require an approved
   session. The paths are retained for protocol compatibility.
-- The manager reads the application publication and existing shard
+- The replicator reads the application publication and existing shard
   metadata from PostgreSQL. Give it a dedicated slot, persistent replica
   and backup location. Keep standalone schema setup disabled.
-- The syncer uses a separate CVR database, connects to the manager and
+- The syncer uses a separate CVR database, connects to the replicator and
   forwards session cookies to the private callbacks. Restrict browser
   origins to the app. Preserve the existing cookie domain.
 
 ## Checks during rollout
 
-Check the web and callback instances at `/api/version`, manager readiness
+Check the web and callback instances at `/api/version`, replicator readiness
 at `/ready` on port 4850, and syncer TCP readiness on 4848. Confirm private
 callbacks are inaccessible through web ingress. Test an authenticated
 read and watch replication lag, retained WAL, disk and errors. A TCP

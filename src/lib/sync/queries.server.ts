@@ -1,4 +1,4 @@
-import { queryHandler } from '../../../pilot/.hirsi/dist/src/server.js';
+import { queryHandler } from 'hirsi-server';
 import { createQueries } from './queries.ts';
 import { schema } from './schema.ts';
 import type { UuidV7 } from '#lib/utils/uuid.js';

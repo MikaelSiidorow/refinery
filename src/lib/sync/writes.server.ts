@@ -1,9 +1,5 @@
 import { and, eq, sql } from 'drizzle-orm';
-import {
-	drizzleMutators,
-	drizzlePush,
-	MutationRejected
-} from '../../../pilot/.hirsi/packages/server/index.ts';
+import { drizzleMutators, drizzlePush, MutationRejected } from 'hirsi-server';
 import { db } from '#lib/server/db/index.js';
 import { contentArtifact, contentIdea, contentSettings } from '#lib/server/db/schema.js';
 import { generateId, type UuidV7 } from '#lib/utils.js';

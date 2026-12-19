@@ -46,10 +46,10 @@ rev=$(<pilot/hirsi-revision)
 test "$(<pilot/.hirsi/revision)" = "$rev"
 docker build --target app-runtime -t refinery-app:pilot -f Dockerfile.app .
 if [[ $server == --registry ]]; then
-  for component in manager syncer; do
-    image=ghcr.io/mikaelsiidorow/hirsi/$component:$rev
+  for component in replicator syncer; do
+    image=ghcr.io/mikaelsiidorow/hirsi-$component:$rev
     docker pull "$image"
-    if [[ $component == manager ]]; then
+    if [[ $component == replicator ]]; then
       docker tag "$image" hirsi:standalone
     else
       docker tag "$image" hirsi-syncer:standalone
@@ -61,7 +61,7 @@ else
 fi
 pg createdb -U postgres refinery_pilot_cvr
 pg psql -X -U postgres -d refinery_pilot -v app=refinerypilot -v shard=0 <pilot/.hirsi/docker/standalone.sql
-stack up -d --wait app web rm
+stack up -d --wait app web replicator
 stack up -d --wait syncer
 snapshot refinery_pilot after
 cmp "$tmp/before" "$tmp/after"
@@ -73,7 +73,7 @@ verify() {
   node pilot/smoke.ts
 }
 verify
-stack stop -t 10 syncer rm
-stack up -d --wait rm
+stack stop -t 10 syncer replicator
+stack up -d --wait replicator
 stack up -d --wait syncer
 verify

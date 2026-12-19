@@ -1,4 +1,4 @@
-import { defineQueries, defineQuery } from '../../../pilot/.hirsi/dist/src/definitions.js';
+import { defineQueries, defineQuery } from 'hirsi-query';
 import * as v from 'valibot';
 import { zql } from './schema.ts';
 import { vUuidV7 } from '#lib/utils/validators.js';

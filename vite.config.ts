@@ -6,7 +6,6 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import lucidePreprocess from 'vite-plugin-lucide-preprocess';
 import { execSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 
 const packageJson = JSON.parse(
@@ -52,16 +51,7 @@ const meta = getBuildMetadata();
 const appVersion = packageJson.version;
 
 export default defineConfig({
-	resolve: {
-		alias: {
-			'hirsi-client/definitions': fileURLToPath(
-				new URL('./pilot/.hirsi/dist/src/definitions.js', import.meta.url)
-			),
-			'hirsi-client/server': fileURLToPath(
-				new URL('./pilot/.hirsi/dist/src/server.js', import.meta.url)
-			)
-		}
-	},
+	resolve: { tsconfigPaths: true },
 	worker: { format: 'es' },
 	plugins: [
 		lucidePreprocess(),
@@ -95,7 +85,11 @@ export default defineConfig({
 				const blocked = ids.find(
 					(id) =>
 						/node_modules\/(?:@rocicorp\/zero|zero-svelte|drizzle-zero)\//.test(id) ||
-						(browser && /node_modules\/drizzle-orm\/|src\/lib\/server\/db\//.test(id))
+						/\.hirsi\/packages\/kit\//.test(id) ||
+						(browser &&
+							/node_modules\/drizzle-orm\/|src\/lib\/server\/db\/|\.hirsi\/(?:packages\/server\/|dist\/src\/server\.js)/.test(
+								id
+							))
 				);
 				if (blocked) this.error('Unexpected dependency in Hirsi build: ' + blocked);
 				const entry = browser ? '/src/lib/sync/client.svelte.ts' : '/src/lib/sync/writes.server.ts';

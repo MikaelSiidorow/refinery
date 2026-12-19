@@ -5,13 +5,22 @@
 		"noUnusedLocals": true,
 		"sourceMap": true,
 		"strict": true,
-		"paths": { "hirsi-client/*": ["./pilot/.hirsi/dist/src/*"] }
+		"paths": {
+			"hirsi-client": ["./pilot/.hirsi/dist/src/client"],
+			"hirsi-client/svelte": ["./pilot/.hirsi/dist/src/query.svelte"],
+			"hirsi-client/worker": ["./pilot/.hirsi/dist/src/worker/client-worker"],
+			"hirsi-client/*": ["./pilot/.hirsi/dist/src/*"],
+			"hirsi-query": ["./pilot/.hirsi/packages/query/index.ts"],
+			"hirsi-server": ["./pilot/.hirsi/packages/server/index.ts"]
+		}
 	},
 	"include": [
 		"*.js",
 		"*.ts",
 		"scripts/**/*.ts",
 		"pilot/*.ts",
+		"pilot/.hirsi/packages/query/index.ts",
+		"pilot/.hirsi/packages/server/index.ts",
 		"scripts/**/*.js",
 		".svelte-kit/types/**/$types.d.ts",
 		"vite.config.js",

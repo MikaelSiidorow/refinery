@@ -38,7 +38,7 @@ services:
       ORIGIN: http://127.0.0.1:13000
       PUBLIC_SERVER: http://127.0.0.1:14859
     ports: ['127.0.0.1:13000:3000']
-  rm:
+  replicator:
     image: hirsi:standalone
     pull_policy: never
     environment:
@@ -53,7 +53,7 @@ services:
       HIRSI_DATA_DIR: /data
       HIRSI_BACKUP_URL: file:///backup/replica
       ZERO_UPSTREAM_PG_HIGH_AVAILABILITY_REPLICATION: 'true'
-    volumes: [manager:/data, backup:/backup]
+    volumes: [replicator:/data, backup:/backup]
     healthcheck:
       test: [CMD, wget, -qO-, http://127.0.0.1:4850/ready]
       interval: 2s
@@ -69,7 +69,7 @@ services:
       ZERO_CHANGE_DB: *upstream
       ZERO_TASK_ID: pilot-hirsi
       ZERO_REPLICA_FILE: /data/replica.db
-      ZERO_CHANGE_STREAMER_URI: ws://rm:4849/
+      ZERO_CHANGE_STREAMER_URI: ws://replicator:4849/
       ZERO_UPSTREAM_PG_HIGH_AVAILABILITY_REPLICATION: 'true'
       ZERO_QUERY_URL: http://app:3000/api/zero/get-queries
       ZERO_QUERY_FORWARD_COOKIES: 'true'
@@ -83,6 +83,6 @@ services:
       interval: 2s
       retries: 90
 volumes:
-  manager:
+  replicator:
   backup:
   replica:

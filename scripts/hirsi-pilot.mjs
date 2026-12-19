@@ -6,6 +6,7 @@ import { opfsLevel } from '../pilot/.hirsi/dist/src/store/opfs/files.js';
 import { runnerImport } from 'vite';
 import { schema } from '../pilot/.hirsi/schema.ts';
 
+const options = { configFile: false, resolve: { tsconfigPaths: true } };
 assert.deepEqual(Object.keys(schema.tables).sort(), [
 	'contentArtifact',
 	'contentIdea',
@@ -18,10 +19,10 @@ assert.equal(schema.tables.contentIdea.columns.createdAt.type, 'number');
 assert.equal(schema.tables.contentArtifact.columns.plannedPublishDate.optional, true);
 const {
 	module: { createQueries }
-} = await runnerImport('./src/lib/sync/queries.ts', { configFile: false });
+} = await runnerImport('./src/lib/sync/queries.ts', options);
 const {
 	module: { resolveQueries: hirsi }
-} = await runnerImport('./src/lib/sync/queries.server.ts', { configFile: false });
+} = await runnerImport('./src/lib/sync/queries.server.ts', options);
 const userID = '01930000-0000-7000-8000-000000000001';
 const id = '01930000-0000-7000-8000-000000000002';
 const other = '01930000-0000-7000-8000-000000000003';
@@ -57,7 +58,7 @@ function transform(requests) {
 
 const {
 	module: { optimistic }
-} = await runnerImport('./src/lib/sync/mutators.ts', { configFile: false });
+} = await runnerImport('./src/lib/sync/mutators.ts', options);
 const operations = Object.values(optimistic({ userID })).flatMap((group) => Object.values(group));
 const handlers = Object.fromEntries(operations.map((op) => [op.mutationName, op.optimistic]));
 assert.equal(operations.length, 6);

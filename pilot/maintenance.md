@@ -9,7 +9,7 @@ is unchanged PostgreSQL application data. The disposable setup in
 ## Prepare before scheduling downtime
 
 - Follow the [release steps](../docs/DEPLOY.md) for the private shared
-  manager and syncer and the separately versioned Refinery app. Test the
+  replicator and syncer and the separately versioned Refinery app. Test the
   app against that exact Hirsi release. Record immutable digests and
   verify cluster pull access. Keep the existing app and
   Zero digests, configuration, replica volume and upstream slot for rollback.
@@ -76,7 +76,7 @@ cmp "$backup/before" "$backup/restored"
    `content_artifact` with the schema's allowed columns. Exclude sessions
    and connected accounts. Retain Zero's original publications.
 2. Use a new Hirsi replication slot, replica volume, backup location and
-   CVR database. Keep automatic Zero setup off. Confirm the manager sees
+   CVR database. Keep automatic Zero setup off. Confirm the replicator sees
    the intended application and metadata publications and reaches readiness.
    Start the private callback instance, syncer and web instance. Verify
    the syncer uses the private query and mutate URLs. Watch replication lag,
