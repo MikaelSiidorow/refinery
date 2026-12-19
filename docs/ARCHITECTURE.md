@@ -306,7 +306,7 @@ Generate and review SQL with `pnpm db:generate`. Verify migration replay,
 backup restoration, the sync publication and the generated client schema
 before deployment. The standalone runtime assumes a fixed schema. Coordinate
 schema changes explicitly with replica provisioning and the client release.
-See the [maintenance plan](../pilot/maintenance.md).
+See the [maintenance plan](MIGRATION.md).
 
 ## Best Practices
 

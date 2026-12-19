@@ -1,4 +1,4 @@
-// Disposable Systems pilot only. The app points to our loopback relay on 14859,
+// Disposable integration stack only. The app points to our loopback relay on 14859,
 // so an offline client can still load the UI and sign in after a browser crash.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -9,14 +9,14 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium, type APIResponse, type BrowserContext } from 'playwright';
 import pg from 'pg';
-import { seedUser } from '../scripts/smoke-user.ts';
+import { seedUser } from './smoke-user.ts';
 
 const origin = 'http://127.0.0.1:13000';
 const db = new pg.Client({
 	host: '127.0.0.1',
 	port: 15432,
 	user: 'postgres',
-	database: 'refinery_pilot'
+	database: 'refinery_test'
 });
 const profile = await mkdtemp(join(tmpdir(), 'refinery-browser-'));
 const sockets = new Set<Socket>();
@@ -78,7 +78,7 @@ try {
 	const leader = await context.newPage();
 	await leader.goto(origin + '/new-idea');
 	const input = leader.getByPlaceholder('Quick capture an idea...');
-	const original = 'pilot ' + randomUUID();
+	const original = 'test ' + randomUUID();
 	await input.fill(original);
 	await input.press('Enter');
 	await leader.getByText('Idea added to inbox').waitFor();
@@ -152,10 +152,10 @@ try {
 	await body.waitFor();
 	const artifact = await until('select id from content_artifact where idea_id=$1', [id]);
 	assert(artifact);
-	await body.fill('pilot artifact');
+	await body.fill('test artifact');
 	await until('select id from content_artifact where id=$1 and content=$2', [
 		artifact,
-		'pilot artifact'
+		'test artifact'
 	]);
 	await page.getByRole('button', { name: 'Delete', exact: true }).click();
 	await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click();
@@ -164,10 +164,10 @@ try {
 	await page.goto(origin + '/settings');
 	const audience = page.getByLabel('Target Audience');
 	await audience.waitFor();
-	await audience.fill('pilot audience');
+	await audience.fill('test audience');
 	await until('select id from content_settings where user_id=$1 and target_audience=$2', [
 		userId,
-		'pilot audience'
+		'test audience'
 	]);
 	console.log('Settings upsert reached Postgres');
 	await context.close();

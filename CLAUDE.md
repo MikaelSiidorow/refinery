@@ -99,8 +99,8 @@ pnpm db:studio     # Open Drizzle Studio UI
 
 ### Hirsi
 
-Run `bash pilot/prepare.sh "$HIRSI"` before typechecking or building. See
-`pilot/README.md` for the pinned checkout and browser tests.
+Run `bash scripts/hirsi/prepare.sh "$HIRSI"` before typechecking or building. See
+`tests/integration/README.md` for the pinned checkout and browser tests.
 
 ### Code Quality
 

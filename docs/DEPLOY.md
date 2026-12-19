@@ -3,14 +3,14 @@
 The production manifests live in Systems on Olympus. The public Refinery
 repository builds migration and Drizzle Studio images on main and the private
 app on manual dispatch. It does not roll
-out the app. Follow the [maintenance plan](../pilot/maintenance.md) when
+out the app. Follow the [maintenance plan](MIGRATION.md) when
 switching an existing database. Keep the existing deployment serving until
 the maintenance window.
 
 ## Build and stage
 
 1. In Hirsi, use **Release standalone Hirsi** on main to publish the
-   revision in [hirsi-revision](../pilot/hirsi-revision) if absent. Reuse
+   revision in [hirsi-revision](../scripts/hirsi/hirsi-revision) if absent. Reuse
    the private GHCR images `ghcr.io/mikaelsiidorow/hirsi-replicator` and
    `ghcr.io/mikaelsiidorow/hirsi-syncer` across apps. Record their digests.
 2. Restrict Refinery's `app-release` environment to main with reviewer
@@ -24,7 +24,7 @@ the maintenance window.
 3. Run **Verify and release Refinery** on main. It verifies without pushing
    by default. Select publish to push the tested app after the full suite
    passes. The public log suppresses private build output. Reproduce
-   failures on a trusted runner using the [pilot commands](../pilot/README.md).
+   failures on a trusted runner using the [integration test commands](../tests/integration/README.md).
    Record the app digest and verify cluster pull access to all three images.
    Retain the previous images, encryption key, PostgreSQL recovery point
    and replica storage for rollback.
@@ -60,6 +60,6 @@ callbacks are inaccessible through web ingress. Test an authenticated
 read and watch replication lag, retained WAL, disk and errors. A TCP
 connection alone does not demonstrate that subscriptions work.
 
-Use the [disposable suite](../pilot/README.md) for write, restart and
+Use the [disposable suite](../tests/integration/README.md) for write, restart and
 recovery tests. It uses synthetic data and destroys its own volumes.
 Never point it at production.

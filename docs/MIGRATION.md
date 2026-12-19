@@ -4,11 +4,11 @@ Refinery has no existing browser installations to migrate. Schedule downtime
 and switch once, with one writer at a time. No browser queue transfer,
 old-tab coordination or parallel serving is needed. The acceptance criterion
 is unchanged PostgreSQL application data. The disposable setup in
-[README.md](README.md) is only for a new pilot database.
+[integration test setup](../tests/integration/README.md) is only for a new disposable database.
 
 ## Prepare before scheduling downtime
 
-- Follow the [release steps](../docs/DEPLOY.md) for the private shared
+- Follow the [release steps](DEPLOY.md) for the private shared
   replicator and syncer and the separately versioned Refinery app. Test the
   app against that exact Hirsi release. Record immutable digests and
   verify cluster pull access. Keep the existing app and
@@ -49,7 +49,7 @@ set -euo pipefail
 umask 077
 backup=$(mktemp -d "${BACKUP_ROOT:?}/refinery.XXXXXXXX")
 snapshot() {
-  PGSERVICE="$1" psql -XqAt -f pilot/records.sql > "$2"
+  PGSERVICE="$1" psql -XqAt -f scripts/hirsi/records.sql > "$2"
   test "$(wc -l < "$2")" -eq 6
 }
 snapshot "${SOURCE_SERVICE:?}" "$backup/before"
@@ -70,7 +70,7 @@ cmp "$backup/before" "$backup/restored"
 ## Switch and verify while traffic stays closed
 
 1. Reuse the database, application ID `refinery`, shard 0 and its existing
-   metadata. Never run `standalone.sql`, the pilot publication reset, a
+   metadata. Never run `standalone.sql`, the test publication reset, a
    schema push or a database reset against this database. Use an audited
    publication limited to `user`, `content_idea`, `content_settings` and
    `content_artifact` with the schema's allowed columns. Exclude sessions

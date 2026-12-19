@@ -5,12 +5,12 @@ Refinery is a local-first content bank built with SvelteKit, PostgreSQL, Drizzle
 ## Development
 
 Use Node 26 and pnpm as pinned in `package.json`. Building the app requires
-read access to the private Hirsi workspace. Follow the [setup and test guide](pilot/README.md)
+read access to the private Hirsi workspace. Follow the [setup and test guide](tests/integration/README.md)
 to prepare the pinned sources. Keep them out of public commits, caches and releases.
 
 ```sh
 pnpm install --frozen-lockfile
-bash pilot/prepare.sh "$HIRSI"
+bash scripts/hirsi/prepare.sh "$HIRSI"
 pnpm check
 pnpm lint
 pnpm dev
@@ -18,7 +18,7 @@ pnpm dev
 
 For local development, set `PUBLIC_SERVER` to the syncer URL and configure
 its private callback instance as described in [deployment](docs/DEPLOY.md).
-Public checkouts can run `bash pilot/verify.sh --database-only` without Hirsi.
+Public checkouts can run `bash tests/integration/verify.sh --database-only` without Hirsi.
 
 ## Release discipline
 
@@ -27,7 +27,7 @@ source, builds migration and Drizzle Studio images, and tests PostgreSQL
 recovery. The manual Refinery workflow checks the complete app against
 released Hirsi services and publishes the app only on explicit request.
 Merging this repository does not change the live app. See the
-[maintenance plan](pilot/maintenance.md) for the switch and rollback.
+[maintenance plan](docs/MIGRATION.md) for the switch and rollback.
 
 ## Client Compatibility Policy
 
@@ -56,7 +56,7 @@ Typical flow:
 
 1. Bump `package.json` version.
 2. Update schema and generate migration files.
-3. Regenerate the Hirsi schema with `bash pilot/prepare.sh "$HIRSI"` and review the publication.
+3. Regenerate the Hirsi schema with `bash scripts/hirsi/prepare.sh "$HIRSI"` and review the publication.
 4. Make sure the migration is safe to run before old Pods have fully drained.
 5. If a later cleanup will invalidate older clients, stage that cleanup separately and raise `minSupportedVersion` first.
 

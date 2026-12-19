@@ -29,7 +29,7 @@ ARG GITHUB_SHA=unknown
 ARG GITHUB_REF_NAME=unknown
 
 # Generate the wire schema from the Drizzle tables in this build.
-RUN node pilot/generate.mjs
+RUN node scripts/hirsi/generate.mjs
 
 # Build application with metadata
 ENV GITHUB_SHA=${GITHUB_SHA}

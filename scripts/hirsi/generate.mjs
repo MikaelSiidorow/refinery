@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { runnerImport } from 'vite';
 import { allowed } from './tables.mjs';
-import { drizzleSchema, schemaModule } from './.hirsi/packages/kit/schema.ts';
+import { drizzleSchema, schemaModule } from '../../.hirsi/packages/kit/schema.ts';
 
 const {
 	module: { relations }
@@ -11,6 +11,6 @@ const {
 
 const schema = drizzleSchema(relations, getTableConfig, { tables: allowed });
 await writeFile(
-	new URL('./.hirsi/schema.ts', import.meta.url),
-	schemaModule(schema, '../../src/lib/server/db/schema.ts')
+	new URL('../../.hirsi/schema.ts', import.meta.url),
+	schemaModule(schema, '../src/lib/server/db/schema.ts')
 );

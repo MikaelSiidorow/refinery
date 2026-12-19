@@ -1,18 +1,18 @@
-// Run only against the isolated Systems pilot. Retry a real v57 push with
+// Run only against the isolated integration stack. Retry a real v57 push with
 // the same mutation identity, then check the physical row was written once.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
-import { seedUser } from '../scripts/smoke-user.ts';
+import { seedUser } from './smoke-user.ts';
 
 const db = new pg.Client({
 	host: 'postgres',
 	port: 5432,
 	user: 'postgres',
-	database: 'refinery_pilot'
+	database: 'refinery_test'
 });
 const origin = 'http://app:3000';
-const endpoint = origin + '/api/zero/mutate?schema=refinerypilot_0&appID=refinerypilot';
+const endpoint = origin + '/api/zero/mutate?schema=refinerytest_0&appID=refinerytest';
 const clientGroupID = randomUUID();
 const clientID = randomUUID();
 const id = '01930000-0000-7000-8000-' + randomUUID().slice(-12);
@@ -70,7 +70,7 @@ try {
 	const rejected = await push(token, 3, [{ id, status: 'invalid' }]);
 	assert.equal(rejected.mutations[0].result.error, 'app');
 	const stored = await db.query(
-		'select result from refinerypilot_0.mutations where "clientGroupID"=$1 and "clientID"=$2 and "mutationID"=3',
+		'select result from refinerytest_0.mutations where "clientGroupID"=$1 and "clientID"=$2 and "mutationID"=3',
 		[clientGroupID, clientID]
 	);
 	assert.deepEqual(stored.rows[0].result, rejected.mutations[0].result);

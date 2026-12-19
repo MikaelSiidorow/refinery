@@ -1,10 +1,10 @@
-// Run after pilot/prepare.sh. See pilot/README.md.
+// Run after scripts/hirsi/prepare.sh. See tests/integration/README.md.
 import assert from 'node:assert/strict';
-import { nodeClient } from '../pilot/.hirsi/dist/src/node.js';
-import { memoryDir } from '../pilot/.hirsi/dist/src/store/memory-level.js';
-import { opfsLevel } from '../pilot/.hirsi/dist/src/store/opfs/files.js';
+import { nodeClient } from '../../.hirsi/dist/src/node.js';
+import { memoryDir } from '../../.hirsi/dist/src/store/memory-level.js';
+import { opfsLevel } from '../../.hirsi/dist/src/store/opfs/files.js';
 import { runnerImport } from 'vite';
-import { schema } from '../pilot/.hirsi/schema.ts';
+import { schema } from '../../.hirsi/schema.ts';
 
 const options = { configFile: false, resolve: { tsconfigPaths: true } };
 assert.deepEqual(Object.keys(schema.tables).sort(), [
@@ -66,7 +66,7 @@ const dir = memoryDir();
 const levels = opfsLevel(async () => dir);
 function open() {
 	return nodeClient({
-		name: 'refinery-pilot',
+		name: 'refinery-test',
 		userID,
 		schema,
 		levels,

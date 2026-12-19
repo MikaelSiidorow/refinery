@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { runnerImport } from 'vite';
-import { allowed } from '../pilot/tables.mjs';
+import { allowed } from '../../scripts/hirsi/tables.mjs';
 
 const {
 	module: { relations }
@@ -14,8 +14,8 @@ assert.deepEqual(tables.toSorted(), [
 	'content_settings',
 	'user'
 ]);
-const fixture = await readFile(new URL('../pilot/fixture.sql', import.meta.url), 'utf8');
-const publication = fixture.match(/CREATE PUBLICATION refinery_pilot_sync FOR TABLE ([^;]+);/);
+const fixture = await readFile(new URL('./fixture.sql', import.meta.url), 'utf8');
+const publication = fixture.match(/CREATE PUBLICATION refinery_test_sync FOR TABLE ([^;]+);/);
 assert.ok(publication);
 assert.deepEqual(
 	publication[1]

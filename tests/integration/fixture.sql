@@ -9,4 +9,4 @@ VALUES (uuidv7(),:'uid','test','original','ready',ARRAY['å','café'],now(),now(
 INSERT INTO content_settings VALUES (uuidv7(),:'uid','a','b','c','d',now(),now());
 INSERT INTO content_artifact (id,user_id,idea_id,content,artifact_type,status,created_at,updated_at)
 VALUES (uuidv7(),:'uid',:'idea','test','thread','draft',now(),now());
-CREATE PUBLICATION refinery_pilot_sync FOR TABLE public."user", public.content_idea, public.content_settings, public.content_artifact;
+CREATE PUBLICATION refinery_test_sync FOR TABLE public."user", public.content_idea, public.content_settings, public.content_artifact;

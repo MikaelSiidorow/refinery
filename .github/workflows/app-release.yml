@@ -38,7 +38,7 @@ jobs:
       - name: Prepare the pinned Hirsi workspace packages
         env:
           GH_TOKEN: ${{ secrets.HIRSI_SOURCE_READ }}
-        run: bash pilot/prepare.sh --github >/dev/null 2>&1
+        run: bash scripts/hirsi/prepare.sh --github >/dev/null 2>&1
       - name: Authenticate to private Hirsi images
         env:
           TOKEN: ${{ secrets.HIRSI_PACKAGES_READ }}
@@ -48,7 +48,7 @@ jobs:
       - name: Verify the app, Chromium and PostgreSQL against released services
         run: |
           trap 'docker logout ghcr.io' EXIT
-          for check in 'pnpm check' 'pnpm lint' 'node scripts/hirsi-pilot.mjs' 'bash pilot/verify.sh --registry'; do
+          for check in 'pnpm check' 'pnpm lint' 'node tests/integration/queries.mjs' 'bash tests/integration/verify.sh --registry'; do
             echo "Running $check"
             $check >/dev/null 2>&1 || { echo "::error::$check failed. Reproduce on a private runner."; exit 1; }
           done
@@ -77,7 +77,7 @@ jobs:
         shell: bash
         run: |
           image=ghcr.io/mikaelsiidorow/refinery/app
-          docker tag refinery-app:pilot "$image:$VERSION"
+          docker tag refinery-app:integration "$image:$VERSION"
           docker push "$image:$VERSION" | tee "$RUNNER_TEMP/push.log"
           digest=$(awk '$2 == "digest:" {print $3}' "$RUNNER_TEMP/push.log")
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]

@@ -1,4 +1,4 @@
-// Service readiness only. Use pilot/verify.sh for end-to-end sync tests.
+// Service readiness only. Use tests/integration/verify.sh for end-to-end sync tests.
 import { connect } from 'node:net';
 import { once } from 'node:events';
 
