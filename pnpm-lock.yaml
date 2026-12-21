@@ -184,10 +184,8 @@ settings:
 overrides:
   glob@10: ^14.0.6
   minimatch@10: ^11.0.8
-  uuid@8: ^11.1.1
+  uuid@8: ^14.0.0
   zod@3: ^4.6.6
-
-pnpmfileChecksum: sha256-oLXCCOvAre5tTz55JJ1y84qLgXmDlljqpez1egSzscQ=
 
 patchedDependencies:
   drizzle-zero@1.0.0-beta.1: 787d5e3b7165cf8b28bf5a763f4ad45c7a5dbaab3afad4234df2dff156065167
@@ -2076,7 +2074,7 @@ packages:
 
   '@rocicorp/zero-sqlite3@1.2.0':
     resolution: {integrity: sha512-Drwcuc+hLJrKL7tBoAGTLsbB8cQ/oVs/JM3T4uhblFZPJQeV/nTl715AKzIMNfDMT8XzCldJb92+M9gitCww7g==}
-    engines: {node: 22.x || 24.x || 26.x}
+    engines: {node: 22.x || 24.x}
     hasBin: true
 
   '@rocicorp/zero@1.13.0':
@@ -2640,7 +2638,7 @@ packages:
 
   cloudevents@10.0.0:
     resolution: {integrity: sha512-uyzC+PpMMRawbouHO+3mlisr3QfEDObmo2pN4oTTF6dZncZgpIzdasZx0tRBFI1dMsqCLZZXMtz8cUuvYqHdbw==}
-    engines: {node: '>=20 <=24 || 26.x'}
+    engines: {node: '>=20 <=24'}
 
   clsx@2.1.1:
     resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
@@ -4085,10 +4083,6 @@ packages:
 
   util@0.12.5:
     resolution: {integrity: sha512-kZf/K6hEIrWHI6XqOFUiiMa+79wE/D8Q+NCNAWclkyg3b4d2k7s0QGepNjiABc+aR3N1PAyHL7p6UcLY6LmrnA==}
-
-  uuid@11.1.1:
-    resolution: {integrity: sha512-vIYxrBCC/N/K+Js3qSN88go7kIfNPssr/hHCesKCQNAjmgvYS2oqr69kIufEG+O4+PfezOH4EbIeHCfFov8ZgQ==}
-    hasBin: true
 
   uuid@14.0.3:
     resolution: {integrity: sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==}
@@ -6682,7 +6676,7 @@ snapshots:
       json-bigint: 1.0.0
       process: 0.11.10
       util: 0.12.5
-      uuid: 11.1.1
+      uuid: 14.0.3
 
   clsx@2.1.1: {}
 
@@ -7930,8 +7924,6 @@ snapshots:
       is-generator-function: 1.1.2
       is-typed-array: 1.1.15
       which-typed-array: 1.1.24
-
-  uuid@11.1.1: {}
 
   uuid@14.0.3: {}
 
