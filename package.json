@@ -1,7 +1,7 @@
 {
 	"name": "refinery",
 	"private": true,
-	"version": "1.2.10",
+	"version": "1.2.11",
 	"devEngines": {
 		"runtime": {
 			"name": "node",
