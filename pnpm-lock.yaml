@@ -311,6 +311,9 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
+      compare-utf8:
+        specifier: 0.2.3
+        version: 0.2.3
       drizzle-kit:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(arktype@2.2.10)(pg@8.23.1)(postgres@4.3.0)(typebox@1.4.9)(valibot@1.6.0)(zod@4.6.7))
@@ -323,6 +326,18 @@ importers:
       fuse.js:
         specifier: ^7.5.0
         version: 7.5.0
+      hirsi-client:
+        specifier: link:.hirsi/hirsi-client
+        version: link:.hirsi/hirsi-client
+      hirsi-kit:
+        specifier: link:.hirsi/hirsi-kit
+        version: link:.hirsi/hirsi-kit
+      hirsi-query:
+        specifier: link:.hirsi/hirsi-query
+        version: link:.hirsi/hirsi-query
+      hirsi-server:
+        specifier: link:.hirsi/hirsi-server
+        version: link:.hirsi/hirsi-server
       mode-watcher:
         specifier: ^1.1.0
         version: 1.1.0(svelte@5.61.1)
