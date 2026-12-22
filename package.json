@@ -1,7 +1,7 @@
 {
 	"name": "refinery",
 	"private": true,
-	"version": "1.2.11",
+	"version": "1.2.12",
 	"devEngines": {
 		"runtime": {
 			"name": "node",
@@ -50,10 +50,15 @@
 		"@types/pg": "^8.23.1",
 		"bits-ui": "^2.24.1",
 		"clsx": "^2.1.1",
+		"compare-utf8": "0.2.3",
 		"drizzle-kit": "1.0.0-rc.6",
 		"drizzle-zero": "1.0.0-beta.1",
 		"formsnap": "^2.1.0",
 		"fuse.js": "^7.5.0",
+		"hirsi-client": "link:.hirsi/hirsi-client",
+		"hirsi-kit": "link:.hirsi/hirsi-kit",
+		"hirsi-query": "link:.hirsi/hirsi-query",
+		"hirsi-server": "link:.hirsi/hirsi-server",
 		"mode-watcher": "^1.1.0",
 		"pino-pretty": "^13.2.0",
 		"playwright": "^1.66.0",
