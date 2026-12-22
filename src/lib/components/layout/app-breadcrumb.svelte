@@ -4,7 +4,6 @@
 	import { resolve } from '$app/paths';
 	import * as Breadcrumb from '#lib/components/ui/breadcrumb/index.js';
 	import { type UuidV7 } from '#lib/utils.js';
-	import { queries } from '#lib/zero/queries.js';
 
 	const z = get_z();
 
@@ -48,13 +47,13 @@
 
 	const ideaQuery = $derived(
 		routeInfo.type === 'idea' || routeInfo.type === 'artifact'
-			? z.q(queries.ideaById(routeInfo.ideaId))
+			? z.q(z.queries.ideaById(routeInfo.ideaId))
 			: null
 	);
 	const idea = $derived(ideaQuery?.data[0]);
 
 	const artifactQuery = $derived(
-		routeInfo.type === 'artifact' ? z.q(queries.artifactById(routeInfo.artifactId)) : null
+		routeInfo.type === 'artifact' ? z.q(z.queries.artifactById(routeInfo.artifactId)) : null
 	);
 	const artifact = $derived(artifactQuery?.data[0]);
 

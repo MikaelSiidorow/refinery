@@ -18,7 +18,6 @@
 	} from '@lucide/svelte';
 	import { SvelteDate } from 'svelte/reactivity';
 	import { isNonEmpty } from '#lib/utils.js';
-	import { queries } from '#lib/zero/queries.js';
 
 	const z = get_z();
 
@@ -27,7 +26,7 @@
 		'all' | 'blog-post' | 'thread' | 'carousel' | 'newsletter' | 'email' | 'short-post' | 'comment'
 	>('all');
 
-	const artifactsQuery = z.q(queries.scheduledArtifacts());
+	const artifactsQuery = z.q(z.queries.scheduledArtifacts());
 
 	const artifacts = $derived.by(() => {
 		// Filter for artifacts with planned dates

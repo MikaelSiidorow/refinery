@@ -29,8 +29,8 @@ FROM source AS app-builder
 ARG GITHUB_SHA=unknown
 ARG GITHUB_REF_NAME=unknown
 
-# Generate Zero schema from Drizzle schema
-RUN pnpm zero:generate
+# Generate the wire schema from the Drizzle tables in this build.
+RUN node scripts/hirsi/generate.mjs
 
 # Build application with metadata
 ENV GITHUB_SHA=${GITHUB_SHA}
