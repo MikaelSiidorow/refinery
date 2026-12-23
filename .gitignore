@@ -29,10 +29,8 @@ vite.config.ts.timestamp-*
 docs/*
 !docs/ARCHITECTURE.md
 !docs/DEPLOY.md
+!docs/MIGRATION.md
 !docs/DESIGN_SYSTEM.md
-
-# Smoke test failure screenshot (scripts/smoke.ts)
-smoke-failure.png
 
 # Private release assets and generated schema
 /.hirsi/
