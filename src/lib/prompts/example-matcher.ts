@@ -1,5 +1,5 @@
 import Fuse from 'fuse.js';
-import type { Row } from '@rocicorp/zero';
+import type { Row } from '#lib/sync/client.svelte.js';
 import type { ArtifactType } from '#lib/server/db/schema.js';
 
 /**

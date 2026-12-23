@@ -1,26 +1,12 @@
 import type { RequestHandler } from './$types';
-import { handleQueryRequest } from '@rocicorp/zero/server';
-import { mustGetQuery } from '@rocicorp/zero';
-import { schema } from '#lib/zero/schema.js';
-import { queries } from '#lib/zero/queries.js';
-import { requireApprovedUser } from '#lib/server/access.js';
+import { resolveQueries } from '#lib/sync/queries.server.js';
+import { requireSyncUser } from '#lib/server/access.js';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
-	const user = requireApprovedUser(locals);
+	const user = requireSyncUser(locals);
 
 	try {
-		const ctx = { userID: user.id };
-
-		const response = await handleQueryRequest({
-			handler: (name, args) => {
-				const query = mustGetQuery(queries, name);
-				return query.fn({ args, ctx });
-			},
-			schema,
-			request,
-			userID: user.id
-		});
-
+		const response = await resolveQueries(request, user.id);
 		return Response.json(response);
 	} catch (error) {
 		// Add error context for wide event logging

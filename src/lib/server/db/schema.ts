@@ -17,7 +17,7 @@ import { IDEA_STATUSES } from '../../constants/idea-statuses';
 import { ARTIFACT_STATUSES } from '../../constants/artifact-statuses';
 
 /**
- * Defaults must be handled by Zero Mutators. See: https://github.com/rocicorp/drizzle-zero/issues/197
+ * Optimistic and server mutators supply timestamps.
  */
 const timestamps = {
 	createdAt: timestamp('created_at').notNull(),

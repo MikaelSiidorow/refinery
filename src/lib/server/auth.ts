@@ -88,7 +88,7 @@ export function setSessionTokenCookie(event: RequestEvent, token: string, expire
 	event.cookies.set(sessionCookieName, token, {
 		expires: expiresAt,
 		path: '/',
-		// In production, set domain for cookie sharing between app and zero subdomains
+		// In production, set domain for cookie sharing between app and sync subdomains
 		...(isProduction && cookieDomain ? { domain: cookieDomain } : {}),
 		httpOnly: true,
 		secure: isProduction,

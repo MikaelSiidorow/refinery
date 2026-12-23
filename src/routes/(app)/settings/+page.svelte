@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { generateId } from '#lib/utils.js';
 	import { get_z } from '#lib/z.svelte.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -8,8 +9,6 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { CircleCheck, Link2, Unlink } from '@lucide/svelte';
-	import { queries } from '#lib/zero/queries.js';
-	import { mutators } from '#lib/zero/mutators.js';
 	import { toast } from 'svelte-sonner';
 	import { createAutosaveForm } from '#lib/autosave-form.svelte.js';
 	import {
@@ -24,19 +23,24 @@
 
 	const z = get_z();
 
-	const settingsQuery = z.q(queries.userSettings());
-	const settings = $derived(settingsQuery.data[0]);
+	const settingsQuery = z.q(z.queries.userSettings());
+	const newSettingsId = generateId();
+	const emptySettings = {
+		targetAudience: '',
+		brandVoice: '',
+		contentPillars: '',
+		uniquePerspective: ''
+	};
+	const settings = $derived(
+		settingsQuery.data[0] ?? (settingsQuery.details.type === 'complete' ? emptySettings : undefined)
+	);
 
 	const form = createAutosaveForm({
 		source: () => settings,
-		key: () => settings?.id,
+		// Inserting the first row must not reinitialize a draft still being edited.
+		key: () => 'settings',
 
-		defaultValues: {
-			targetAudience: '',
-			brandVoice: '',
-			contentPillars: '',
-			uniquePerspective: ''
-		},
+		defaultValues: { ...emptySettings },
 
 		initialize: (settings) => ({
 			targetAudience: settings.targetAudience || '',
@@ -54,7 +58,8 @@
 
 		onSave: async (values) => {
 			const write = z.mutate(
-				mutators.contentSettings.upsert({
+				z.mutators.contentSettings.upsert({
+					id: settingsQuery.data[0]?.id ?? newSettingsId,
 					targetAudience: values.targetAudience,
 					brandVoice: values.brandVoice,
 					contentPillars: values.contentPillars,
@@ -314,7 +319,7 @@
 			</div>
 		</div>
 
-		<form class="space-y-8">
+		<fieldset disabled={!settings} class="space-y-8">
 			<div class="space-y-2">
 				<label for="targetAudience" class="text-sm font-semibold">Target Audience</label>
 				<p class="text-xs text-muted-foreground">
@@ -374,7 +379,7 @@
 					class="resize-y"
 				/>
 			</div>
-		</form>
+		</fieldset>
 
 		<div class="mt-8 rounded-lg border bg-muted/50 p-4">
 			<p class="text-sm text-muted-foreground">

@@ -1,3 +1,5 @@
+import { toast } from 'svelte-sonner';
+
 export function createAutosaveForm<T extends Record<string, unknown>, S = unknown>(options: {
 	source: () => S | undefined;
 	key: () => string | undefined;
@@ -9,8 +11,12 @@ export function createAutosaveForm<T extends Record<string, unknown>, S = unknow
 }) {
 	const values = $state<T>((options.defaultValues || {}) as T);
 	let lastKey = $state<string | undefined>(undefined);
+	let initialValues = $state<string>();
 	let saveStatus = $state<'idle' | 'saving' | 'saved'>('idle');
 	let isSaving = $state(false);
+	// A server rejection or another tab changing the source must not resubmit
+	// an unchanged draft. Only a new edit or an explicit save can retry it.
+	let lastAttempt: string | undefined;
 	let debounceTimeout: ReturnType<typeof setTimeout> | null = null;
 	let savedIndicatorTimeout: ReturnType<typeof setTimeout> | null = null;
 
@@ -25,12 +31,15 @@ export function createAutosaveForm<T extends Record<string, unknown>, S = unknow
 			for (const key in initialized) {
 				values[key] = initialized[key];
 			}
+			lastAttempt = JSON.stringify(initialized);
+			initialValues = lastAttempt;
 			lastKey = currentKey;
 		}
 	});
 
 	$effect(() => {
 		const source = options.source();
+		if (debounceTimeout) clearTimeout(debounceTimeout);
 		if (!source || !lastKey || isSaving) return;
 
 		const normalized = options.normalize(source);
@@ -45,9 +54,7 @@ export function createAutosaveForm<T extends Record<string, unknown>, S = unknow
 			return val !== norm;
 		});
 
-		if (!hasChanges) return;
-
-		if (debounceTimeout) clearTimeout(debounceTimeout);
+		if (!hasChanges || JSON.stringify(values) === lastAttempt) return;
 
 		debounceTimeout = setTimeout(() => {
 			void save();
@@ -55,6 +62,9 @@ export function createAutosaveForm<T extends Record<string, unknown>, S = unknow
 	});
 
 	async function save() {
+		if (!lastKey || lastKey !== options.key() || !options.source()) return;
+		if (debounceTimeout) clearTimeout(debounceTimeout);
+		lastAttempt = JSON.stringify(values);
 		isSaving = true;
 		saveStatus = 'saving';
 
@@ -66,8 +76,8 @@ export function createAutosaveForm<T extends Record<string, unknown>, S = unknow
 			savedIndicatorTimeout = setTimeout(() => {
 				saveStatus = 'idle';
 			}, 2000);
-		} catch (error) {
-			console.error('Autosave failed:', error);
+		} catch {
+			toast.error('Could not save your changes. Copy your edits before leaving this page.');
 			saveStatus = 'idle';
 		} finally {
 			isSaving = false;
@@ -76,6 +86,9 @@ export function createAutosaveForm<T extends Record<string, unknown>, S = unknow
 
 	return {
 		values,
+		get editedKey() {
+			return JSON.stringify(values) !== initialValues ? lastKey : undefined;
+		},
 		get status() {
 			return saveStatus;
 		},

@@ -7,28 +7,26 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import * as Select from '#lib/components/ui/select/index.js';
 	import { CircleCheck, Sparkles } from '@lucide/svelte';
-	import { queries } from '#lib/zero/queries.js';
-	import { mutators } from '#lib/zero/mutators.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import PromptSelector from '#lib/components/prompt-selector.svelte';
 	import { createAutosaveForm } from '#lib/autosave-form.svelte.js';
 	import type { UuidV7 } from '#lib/utils.js';
-	import { isQueryLoading, shouldShow404 } from '#lib/zero/query-helpers.js';
+	import { isQueryLoading, shouldShow404 } from '#lib/sync/query-helpers.js';
 	import { ArtifactPageSkeleton } from '#lib/components/skeletons/index.js';
 
 	const z = get_z();
 
 	const { params } = $props();
 
-	const artifactQuery = $derived(z.q(queries.artifactById(params.artifactId as UuidV7)));
+	const artifactQuery = $derived(z.q(z.queries.artifactById(params.artifactId as UuidV7)));
 	const artifact = $derived(artifactQuery.data[0]);
 	const isLoading = $derived(isQueryLoading(artifactQuery));
 	const showNotFound = $derived(shouldShow404(artifact, artifactQuery));
 
-	const ideaQuery = $derived(artifact && z.q(queries.ideaById(artifact.ideaId)));
+	const ideaQuery = $derived(artifact && z.q(z.queries.ideaById(artifact.ideaId)));
 	const idea = $derived(ideaQuery?.data[0]);
 
-	const settingsQuery = z.q(queries.userSettings());
+	const settingsQuery = z.q(z.queries.userSettings());
 	const settings = $derived(settingsQuery.data[0]);
 
 	let promptSelectorOpen = $state(false);
@@ -115,7 +113,7 @@
 
 			const snapshot = $state.snapshot(values);
 			const write = z.mutate(
-				mutators.contentArtifact.update({
+				z.mutators.contentArtifact.update({
 					id: artifact.id,
 					title: snapshot.title || undefined,
 					content: snapshot.content.trim() || '',
@@ -146,7 +144,7 @@
 		if (!artifact) return;
 
 		try {
-			const write = z.mutate(mutators.contentArtifact.delete(artifact.id));
+			const write = z.mutate(z.mutators.contentArtifact.delete(artifact.id));
 			await write.client;
 			deleteDialogOpen = false;
 			await goBack();
