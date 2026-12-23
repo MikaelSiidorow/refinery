@@ -1,3 +1,17 @@
+x-upstream: &upstream postgres://postgres@postgres:5432/refinery_test
+x-app: &app
+  image: refinery-app:integration
+  pull_policy: never
+  healthcheck:
+    test:
+      [
+        CMD,
+        node,
+        -e,
+        "fetch('http://127.0.0.1:3000/api/version').then(r => process.exit(Number(!r.ok)))"
+      ]
+    interval: 2s
+    retries: 30
 services:
   postgres:
     image: postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
@@ -5,8 +19,66 @@ services:
     environment:
       POSTGRES_DB: refinery_test
       POSTGRES_HOST_AUTH_METHOD: trust
+      TEST_PG_PASSWORD: ${TEST_PG_PASSWORD}
     ports: ['127.0.0.1:15432:5432']
     healthcheck:
       test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, refinery_test]
       interval: 2s
       retries: 30
+  app:
+    <<: *app
+    environment:
+      DATABASE_URL: *upstream
+      ORIGIN: http://127.0.0.1:13000
+      HIRSI_CALLBACKS: '1'
+      HIRSI_APP_ID: refinerytest
+  web:
+    <<: *app
+    environment:
+      DATABASE_URL: *upstream
+      ORIGIN: http://127.0.0.1:13000
+      PUBLIC_SERVER: http://127.0.0.1:14859
+    ports: ['127.0.0.1:13000:3000']
+  replicator:
+    image: ghcr.io/mikaelsiidorow/hirsi-replicator@sha256:fd875259b4a2363f40293f2f3cc883ba0839be7f36dd0a40c3709345bd8b5042
+    environment:
+      HIRSI_PG_HOST: postgres
+      HIRSI_PG_USER: replicator
+      HIRSI_PG_PASSWORD: ${TEST_PG_PASSWORD}
+      HIRSI_ZERO_SETUP: 'off'
+      HIRSI_PG_DATABASE: refinery_test
+      HIRSI_PG_TLS: disable
+      HIRSI_PG_AUTH: scram-sha-256
+      HIRSI_APP_ID: refinerytest
+      HIRSI_PUBLICATIONS: _refinerytest_metadata_0,refinery_test_sync
+      HIRSI_SLOT: refinery_test_hirsi
+      HIRSI_DATA_DIR: /data
+      HIRSI_BACKUP_URL: file:///backup/replica
+      ZERO_CHANGE_STREAMER_SECRET: ${TEST_STREAM_SECRET}
+    volumes: [replicator:/data, backup:/backup]
+    healthcheck:
+      test: [CMD, wget, -qO-, http://127.0.0.1:4850/ready]
+      interval: 2s
+      retries: 90
+  syncer:
+    image: ghcr.io/mikaelsiidorow/hirsi-syncer@sha256:ae93a0d41f515d8c3698949485bf9d53c1692f19ce7e1a578fc99f44c3782a35
+    environment:
+      ZERO_APP_ID: refinerytest
+      ZERO_CVR_DB: postgres://cvr:${TEST_PG_PASSWORD}@postgres:5432/refinery_test_cvr
+      ZERO_REPLICA_FILE: /data/replica.db
+      ZERO_CHANGE_STREAMER_URI: ws://replicator:4849/
+      ZERO_CHANGE_STREAMER_SECRET: ${TEST_STREAM_SECRET}
+      ZERO_QUERY_URL: http://app:3000/api/zero/get-queries
+      ZERO_MUTATE_URL: http://app:3000/api/zero/mutate
+      HIRSI_ALLOWED_ORIGINS: http://127.0.0.1:13000
+      HIRSI_SEND_QUEUE_BYTES: '67108864'
+    ports: ['127.0.0.1:14858:4848']
+    volumes: [replica:/data, backup:/backup:ro]
+    healthcheck:
+      test: ['CMD-SHELL', 'nc -w 2 127.0.0.1 4848 </dev/null']
+      interval: 2s
+      retries: 90
+volumes:
+  replicator:
+  backup:
+  replica:
