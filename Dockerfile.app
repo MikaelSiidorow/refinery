@@ -11,8 +11,7 @@ WORKDIR /app
 FROM base AS deps
 
 # Copy dependency files
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
-COPY patches ./patches
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN npm install --global "pnpm@$(node -p 'require("./package.json").devEngines.packageManager.version')"
 
 # Install dependencies
