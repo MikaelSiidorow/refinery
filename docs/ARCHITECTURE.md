@@ -1,15 +1,15 @@
 # Refinery Architecture
 
-Deep dive into database schema, Zero sync patterns, and data architecture.
+Deep dive into database schema, Hirsi sync patterns, and data architecture.
 
 ## Design Principles
 
 1. **UUID Primary Keys** - UUIDv7 for distributed sync and timestamp ordering
 2. **Snake Case** - Database naming convention (`content_idea` not `contentIdeas`)
 3. **Timestamps Pattern** - Consistent `createdAt`/`updatedAt` across all tables
-4. **Zero Compatibility** - Simple relations that sync efficiently
+4. **Hirsi Compatibility** - Simple relations that sync efficiently
 5. **User-Centric** - All user data isolated by `userId` for security and multi-tenancy
-6. **Local-First** - Zero provides offline capability with server sync
+6. **Local-First** - Hirsi provides offline capability with server sync
 
 ## Database Schema
 
@@ -175,149 +175,28 @@ content_idea
 
 **Design Note**: No version history table yet - considering adding `idea_version` for tracking content evolution.
 
-## Zero Sync Architecture
+## Hirsi sync
 
-### Dual-Schema Approach
+The server owns the Drizzle schema. The build selects four application
+tables and generates typed browser data. The browser never imports the
+database client. Sessions and connected accounts remain server-only.
 
-Refinery uses both Drizzle ORM (server) and Zero (client) for local-first sync:
+Each approved user gets a worker-backed client in the app layout. Named
+queries in `src/lib/sync/queries.ts` close over the user ID. The private
+query endpoint reconstructs those definitions from the approved session.
+Both endpoints retain their v57 paths. Only the syncer can reach the
+callback service. The browser-facing app denies these routes.
 
-1. **Drizzle Schema** (`src/lib/server/db/schema.ts`) - Source of truth
-2. **Zero Schema** (`src/lib/zero/zero-schema.gen.ts`) - Auto-generated via `pnpm zero:generate`
-3. **Zero Query/Mutation Endpoints** (`src/routes/api/zero/*`) - Session auth and request handling
-4. **Zero Mutators** (`src/lib/zero/mutators.ts`) - Server-side mutations with ownership checks
+The optimistic bodies in `src/lib/sync/mutators.ts` run synchronously
+with stable IDs and transaction time. Server writes in `writes.server.ts`
+validate input and check ownership inside the Drizzle transaction. Hirsi
+serializes duplicate deliveries and records permanent refusals. A local
+save can survive a restart while server approval is still pending.
 
-### Schema Modification Workflow
-
-When changing the database schema:
-
-```bash
-# 1. Update Drizzle schema
-vim src/lib/server/db/schema.ts
-
-# 2. Push to PostgreSQL
-pnpm db:push
-
-# 3. Regenerate Zero schema
-pnpm zero:generate
-
-# 4. Commit both changes
-git add src/lib/server/db/schema.ts src/lib/zero/zero-schema.gen.ts
-git commit -m "feat: add new field to content_idea"
-```
-
-### Client Version Negotiation
-
-Refinery ships a compatibility policy alongside the app build:
-
-- `package.json` version is the human release version and is required to move forward in every PR
-- `src/lib/version-policy.ts` defines `minSupportedVersion`
-- the server exposes `/api/version` plus response headers for observability
-- the browser shows a soft refresh prompt for newer supported builds
-- the browser blocks interaction and requires a refresh when it falls below `minSupportedVersion`
-
-This keeps contract migrations explicit: expand first, ship code that no longer depends on the old schema, wait for clients to refresh, then raise `minSupportedVersion` before running the destructive migration.
-
-### Zero Authorization Pattern
-
-Refinery enforces Zero access in app code rather than Zero permissions:
-
-- `src/routes/api/zero/get-queries/+server.ts` rejects unauthenticated requests and injects `ctx.userID`
-- `src/routes/api/zero/mutate/+server.ts` does the same for mutation requests
-- `src/lib/zero/context.ts` and `assertIsOwner` protect row ownership inside mutators before writes happen
-
-**Key Pattern**: the authenticated session user ID becomes `ctx.userID`, and queries/mutators must scope data access through that context.
-
-### Cookie-Based Authentication
-
-Zero uses cookie forwarding instead of JWT:
-
-```sh
-// Environment variables
-ZERO_QUERY_FORWARD_COOKIES=true
-ZERO_MUTATE_FORWARD_COOKIES=true
-```
-
-**How it works**:
-
-1. User authenticates via GitHub OAuth
-2. SvelteKit sets session cookie
-3. Zero automatically forwards cookies to push endpoint
-4. Server validates session and injects `ctx.userID`
-5. Queries and mutators scope all access using that user ID
-
-### Synced Queries Pattern
-
-All queries use Zero's synced query system with `defineQueries`/`defineQuery`:
-
-**Defining queries** (`src/lib/zero/queries.ts`):
-
-```typescript
-import { defineQueries, defineQuery } from '@rocicorp/zero';
-import { zql } from './schema';
-import { zUuidV7 } from '#lib/utils/validators.js';
-
-export const queries = defineQueries({
-	// Query without parameters
-	allIdeas: defineQuery(({ ctx }) => {
-		return zql.contentIdea.where('userId', ctx.userID).orderBy('createdAt', 'desc');
-	}),
-
-	// Query with Zod-validated parameter
-	ideaById: defineQuery(zUuidV7(), ({ ctx, args: ideaId }) => {
-		return zql.contentIdea.where('userId', ctx.userID).where('id', ideaId);
-	})
-});
-```
-
-**Using in components**:
-
-```svelte
-<script lang="ts">
-	import { get_z } from '#lib/z.svelte.js';
-	import { queries } from '#lib/zero/queries.js';
-
-	const z = get_z();
-
-	// Static query
-	const ideasQuery = z.q(queries.allIdeas());
-	const ideas = $derived(ideasQuery.data);
-
-	// Parameterized query with reactivity
-	const ideaQuery = $derived(z.q(queries.ideaById(page.params.ideaId)));
-	const idea = $derived(ideaQuery.data[0]);
-</script>
-```
-
-**Benefits**:
-
-- Context-based authorization (`ctx.userID` automatically available)
-- Zod validation for query parameters
-- Svelte 5 fine-grained reactivity with `$derived`
-- Type-safe queries and results
-
-## Common Query Patterns
-
-### Dashboard - Ideas by Status
-
-```typescript
-// In src/lib/zero/queries.ts
-export const queries = defineQueries({
-	allIdeas: defineQuery(({ ctx }) => {
-		return zql.contentIdea.where('userId', ctx.userID).orderBy('updatedAt', 'desc');
-	})
-});
-```
-
-Client-side grouping by status happens in the component.
-
-### Timeline - Scheduled Artifacts
-
-```typescript
-export const queries = defineQueries({
-	scheduledArtifacts: defineQuery(({ ctx }) => {
-		return zql.contentArtifact.where('userId', ctx.userID).orderBy('plannedPublishDate', 'asc');
-	})
-});
+```ts
+const z = get_z();
+const ideaQuery = z.q(z.queries.allIdeas());
+const schedule = z.q(z.queries.scheduledArtifacts());
 ```
 
 ### Tag Filtering
@@ -328,8 +207,6 @@ const ideas = ideaQuery.data.filter(
 	(idea) => selectedTags.length === 0 || selectedTags.some((tag) => idea.tags.includes(tag))
 );
 ```
-
-**Design Choice**: Zero doesn't support array operations in queries, so tag filtering is client-side. This is fine for content management - users rarely have thousands of ideas.
 
 ### Search Across Content
 
@@ -392,36 +269,6 @@ const user = must(maybeUser, 'User must exist');
 assert(ideas.length > 0, 'Must have ideas');
 ```
 
-## Performance Considerations
-
-### Why Zero Works Here
-
-Content management is a perfect fit for Zero because:
-
-1. **Low data volume** - Even power users have < 1000 ideas, < 5000 artifacts
-2. **Personal data** - No cross-user queries needed
-3. **Read-heavy** - View content way more than creating/editing
-4. **Offline value** - Local-first enables working without connection
-
-### Zero Replica Size
-
-The Zero replica file grows with user data:
-
-- ~1MB per 1000 ideas/artifacts
-- Compacted automatically by zero-cache
-- Acceptable for personal content management
-
-### When NOT to Use This Pattern
-
-This architecture wouldn't scale for:
-
-- Social feeds (millions of posts)
-- Real-time collaboration (many simultaneous editors)
-- Complex cross-user queries (recommendations, discovery)
-- High-frequency writes (analytics, logs)
-
-But for personal content management? Perfect fit.
-
 ## Future Considerations
 
 ### Planned Additions
@@ -453,77 +300,22 @@ But for personal content management? Perfect fit.
 - AI integration (prompts stay copy-paste only)
 - OAuth auto-posting (manual publishing keeps authenticity)
 
-## Migration Strategy
+## Migration strategy
 
-When adding new tables/fields:
-
-```bash
-# 1. Update schema
-vim src/lib/server/db/schema.ts
-
-# 2. Generate migration
-pnpm db:generate
-
-# 3. Review migration SQL
-cat drizzle/*/migration.sql
-
-# 4. Apply migration (production: new app pods run it on startup during rollout)
-pnpm db:migrate
-
-# 5. Regenerate Zero schema
-pnpm zero:generate
-
-# 6. Test locally before deploying
-```
-
-**Production Note**: Production schema changes run from the SvelteKit app startup path under a shared DB advisory lock, while zero-cache stays decoupled from app code and continues to replicate schema changes directly from Postgres. The standalone migrate image remains available for delayed/manual cleanup work. See `docs/DEPLOY.md` for rollout details.
-
-## Troubleshooting
-
-### Schema Out of Sync
-
-**Symptom**: "Column not found" or "Table does not exist" errors
-
-**Fix**:
-
-```bash
-pnpm db:push          # Sync database
-pnpm zero:generate    # Regenerate Zero schema
-```
-
-### Permission Denied Errors
-
-**Symptom**: Mutations fail with "user must be logged in"
-
-**Cause**: Permission mismatch or cookie not forwarded
-
-**Debug**:
-
-1. Check `ZERO_MUTATE_FORWARD_COOKIES=true`
-2. Verify `authData.sub` matches user ID
-3. Check cookie domain configuration
-
-### Zero Replica Corruption
-
-**Symptom**: Client shows stale or wrong data
-
-**Fix**:
-
-```typescript
-// Clear IndexedDB (client-side)
-await z.clear();
-```
-
-Zero will re-sync from the server.
+Generate and review SQL with `pnpm db:generate`. Verify migration replay,
+backup restoration, the sync publication and the generated client schema
+before deployment. The standalone runtime assumes a fixed schema. Coordinate
+schema changes explicitly with replica provisioning and the client release.
+See the [maintenance plan](MIGRATION.md).
 
 ## Best Practices
 
-1. **Always use Zero mutators** - Don't bypass with direct DB access
+1. **Always use Hirsi mutators** - Don't bypass with direct DB access
 2. **Keep queries simple** - Complex filtering happens client-side
 3. **Derive types from schemas** - Single source of truth
 4. **Test migrations locally** - Before deploying to production
 5. **Use branded types** - UuidV7, Encrypted prevent mistakes
-6. **Validate with Zod** - Runtime type safety for user inputs
+6. **Validate with Valibot** - Runtime type safety for user inputs
 7. **Index frequently queried columns** - userId, status, timestamps
 
 ---
