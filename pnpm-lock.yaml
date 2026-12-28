@@ -275,8 +275,8 @@ importers:
         specifier: ^1.1.0
         version: 1.1.0
       '@rsvelte/cli':
-        specifier: 0.7.6
-        version: 0.7.6(tsrs@7.1.0-rc.5)
+        specifier: 0.9.0
+        version: 0.9.0(tsrs@7.1.0-rc.5)
       '@sveltejs/adapter-node':
         specifier: ^6.0.7
         version: 6.0.7(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.61.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1196,35 +1196,35 @@ packages:
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
-  '@rsvelte/cli-darwin-arm64@0.7.6':
-    resolution: {integrity: sha512-3zIecijM0EBQRmk2J2Rcxuak2lOuktCr3NytYbwA7Ff+9IQNJneoFQc1N9nYopZHBsnm2malnM8KVojHmKdkTQ==}
+  '@rsvelte/cli-darwin-arm64@0.9.0':
+    resolution: {integrity: sha512-7UyuIdc7OzLO3ZwPR3GekF9YoNSYOUuj+5XsdzJlCowu0ukm1z0AJzdHpxh6Z8zvksCUOdEtHeSmE06GOsuAbA==}
     cpu: [arm64]
     os: [darwin]
 
-  '@rsvelte/cli-darwin-x64@0.7.6':
-    resolution: {integrity: sha512-S9nhYgiKuPR96c5bOmgXYWW5i1T6bTOBzb1s9J9uq/d215o4jXkcQRm2HAfbBZgSZ8xyDH951CRY4X5T4KuvwQ==}
+  '@rsvelte/cli-darwin-x64@0.9.0':
+    resolution: {integrity: sha512-kBK7GaMxoYOlZO/ujC9r/88SzjutMmIA37VmARZrtUc3cC+gDg5mBzifbyv7/vi8t769PKLq/51NMrO8cG8mug==}
     cpu: [x64]
     os: [darwin]
 
-  '@rsvelte/cli-linux-arm64-gnu@0.7.6':
-    resolution: {integrity: sha512-rbZHDqqhGglyD3VYXr863OFKAsKgK2lekLv8nhVyAyAj7KyLAMg4Qv21hMOFg7q+w242i+318O04zxIy8IDL3Q==}
+  '@rsvelte/cli-linux-arm64-gnu@0.9.0':
+    resolution: {integrity: sha512-U2b/hdbcg2si1Q13Yen2QvlY4nTD0xhjDV6xuhU9zUjjC2DucbnQxmLBYA2RpaWsqMea49ACrDFFjN2iae4CWQ==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@rsvelte/cli-linux-x64-gnu@0.7.6':
-    resolution: {integrity: sha512-l4fZpk9piehnxTrW+ZUjyx8rxttQGjnLDS+PL54D4TRfE0YAFvbgY3fy6ouuGnlG8H0yJBp6C6V/bWlxaCib/A==}
+  '@rsvelte/cli-linux-x64-gnu@0.9.0':
+    resolution: {integrity: sha512-wKIEbFOL1SBHD2skDNT1HZI66BkFeIEgvEC4mof3kIEFIZgHctobsNu0nx6plKtrL0VpJjT7IsqCG+Jm+Zu1Ig==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@rsvelte/cli-win32-x64-msvc@0.7.6':
-    resolution: {integrity: sha512-vtmHzdk3t63TKxBeTGfkqNxJG5s1FF6KqqhceqaKDIXxw+LxLSpIcDNGl30MzU/AVlXOy2/3UwNihnZ0DuelSg==}
+  '@rsvelte/cli-win32-x64-msvc@0.9.0':
+    resolution: {integrity: sha512-W5c+Qn7dTK87J43JCsuUhfhUKPlcB55gswEUgphkyOUSNlh+hDUQg8FXSzi3Fsm/k1VGEWncsnWQCS0JMg9Ybg==}
     cpu: [x64]
     os: [win32]
 
-  '@rsvelte/cli@0.7.6':
-    resolution: {integrity: sha512-MrkzMAfG5O+kCRxfOuvJbSCL48qKU5Ww9+FW+bzWZeABLyjpWyCK6U1vf+lWVLRvGRRROHBrXukDjjn49gYDtg==}
+  '@rsvelte/cli@0.9.0':
+    resolution: {integrity: sha512-bpr/3o0z95aMwTlK/KIsJbPGlvMOz2+2hnKDX6xEdhvQ6NA6FnzuQPbOMjto/dP8v8i1Bt634JMb+VEdk4HXBA==}
     engines: {node: '>=18'}
     hasBin: true
     peerDependencies:
@@ -3547,28 +3547,28 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
-  '@rsvelte/cli-darwin-arm64@0.7.6':
+  '@rsvelte/cli-darwin-arm64@0.9.0':
     optional: true
 
-  '@rsvelte/cli-darwin-x64@0.7.6':
+  '@rsvelte/cli-darwin-x64@0.9.0':
     optional: true
 
-  '@rsvelte/cli-linux-arm64-gnu@0.7.6':
+  '@rsvelte/cli-linux-arm64-gnu@0.9.0':
     optional: true
 
-  '@rsvelte/cli-linux-x64-gnu@0.7.6':
+  '@rsvelte/cli-linux-x64-gnu@0.9.0':
     optional: true
 
-  '@rsvelte/cli-win32-x64-msvc@0.7.6':
+  '@rsvelte/cli-win32-x64-msvc@0.9.0':
     optional: true
 
-  '@rsvelte/cli@0.7.6(tsrs@7.1.0-rc.5)':
+  '@rsvelte/cli@0.9.0(tsrs@7.1.0-rc.5)':
     optionalDependencies:
-      '@rsvelte/cli-darwin-arm64': 0.7.6
-      '@rsvelte/cli-darwin-x64': 0.7.6
-      '@rsvelte/cli-linux-arm64-gnu': 0.7.6
-      '@rsvelte/cli-linux-x64-gnu': 0.7.6
-      '@rsvelte/cli-win32-x64-msvc': 0.7.6
+      '@rsvelte/cli-darwin-arm64': 0.9.0
+      '@rsvelte/cli-darwin-x64': 0.9.0
+      '@rsvelte/cli-linux-arm64-gnu': 0.9.0
+      '@rsvelte/cli-linux-x64-gnu': 0.9.0
+      '@rsvelte/cli-win32-x64-msvc': 0.9.0
       tsrs: 7.1.0-rc.5
 
   '@sideway/address@4.1.5':
